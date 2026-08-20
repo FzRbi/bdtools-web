@@ -42,3 +42,48 @@
   .schedule::before, .seo-content::before, .faq::before, .related-tools::before { position: absolute; top: -1.08rem; left: 0; color: #8a958d; font-size: 0.5rem; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; content: "BDTools record"; }
   @media (max-width: 520px) { .brand-mark { width: 37px; height: 37px; } .page-intro { padding-top: 1.55rem; } }
 }
+@layer components {
+  /* Minimalist UX pass: more breathing room, category discovery, and clear low-friction interaction controls. */
+  .page-intro { padding: clamp(2.6rem, 6vw, 5.25rem) 0 clamp(2rem, 4vw, 3.35rem); }
+  .intro-layout { gap: clamp(2rem, 5vw, 4.5rem); }
+  .tool-directory { padding-top: clamp(3.5rem, 7vw, 6rem); }
+  .directory-controls { display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.5rem 0 1.75rem;padding:1rem 0;border-top:1px solid #e2e7e3;border-bottom:1px solid #e2e7e3; }
+  .directory-controls > span { display:inline-flex;align-items:center;gap:.45rem;color:#607067;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase; }
+  .directory-controls > div { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem; }
+  .directory-controls button { min-height:32px;padding:.34rem .63rem;border:1px solid #dfe5e1;background:#fff;color:#617066;font-family:inherit;font-size:.68rem;font-weight:760; }
+  .directory-controls button:hover { border-color:#99b6a6;background:#f7fbf8;color:#176b3a; }
+  .directory-controls button.selected { border-color:#176b3a;background:#176b3a;color:#fff; }
+  .directory-grid { gap:1.2rem; }
+  .tool-card { min-height:175px;padding:1.2rem; }
+  .tool-card:hover { transform:translateY(-3px); }
+  .active-tool { margin-top:clamp(3.5rem, 8vw, 6.5rem); }
+  .tool-layout { gap:2rem;margin-top:1.8rem; }
+  .calculator-panel,.result-panel { padding:clamp(1.35rem, 3.5vw, 2.15rem); }
+  .form-grid { gap:1.2rem;margin-top:1.4rem; }
+  .quick-terms { display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1.45rem 0 0;padding-top:1rem;border-top:1px solid #e5eae6; }
+  .quick-terms span { margin-right:.25rem;color:#66746b;font-size:.65rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase; }
+  .quick-terms button { min-height:31px;padding:.32rem .55rem;border:1px solid #cdd9d1;background:#fff;color:#176b3a;font-family:inherit;font-size:.66rem;font-weight:800; }
+  .quick-terms button:hover { border-color:#176b3a;background:#eaf5ee; }
+  .main-result { padding:1.75rem 0 1.35rem; }
+  .main-result strong { letter-spacing:-.085em; }
+  .result-triad { margin-inline:-.4rem;padding:1.25rem .4rem; }
+  .breakdown-section,.related-tools,.seo-content,.faq { margin-top:clamp(3.5rem, 7vw, 6rem); }
+  .ad-slot { margin:clamp(3.5rem, 7vw, 6rem) 0; }
+  @media (max-width:700px) { .directory-controls { align-items:flex-start;flex-direction:column; }.directory-controls > div { justify-content:flex-start; }.tool-card { min-height:155px; } }
+}
+@layer components {
+  /* Route hierarchy refinement: directory pages lead with discovery; active routes lead with the working record. */
+  .page-intro { padding:clamp(2.2rem,4.4vw,3.8rem) 0 clamp(1.75rem,3.2vw,2.7rem); }
+  .tool-route-intro { padding:clamp(2rem,4.5vw,3.5rem) 0 1.25rem;border-bottom:3px double #c8d4cc;background:#fbfcfb; }
+  .focus-route-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,330px);align-items:end;gap:2rem; }
+  .tool-route-intro h1 { margin:0;color:#172019;font-size:clamp(2rem,3.8vw,3.25rem);font-weight:850;letter-spacing:-.065em;line-height:1.02; }
+  .tool-route-intro h1 span { color:#176b3a; }
+  .tool-route-intro p:not(.kicker) { max-width:680px;margin:.65rem 0 0;color:#5c6a61;font-size:.86rem;line-height:1.65; }
+  .route-status { padding:.85rem 0 .85rem 1rem;border-left:3px double #176b3a; }
+  .route-status span,.route-status small { display:block;color:#637067;font-size:.61rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase; }
+  .route-status strong { display:block;margin:.32rem 0;color:#176b3a;font-size:.96rem;letter-spacing:-.03em; }
+  .focused-tool { margin-top:0; }
+  .focus-ad-slot { min-height:88px;margin:1.25rem 0 2rem; }
+  .focused-tool + .ad-large { margin-top:3rem; }
+  @media (max-width:700px) { .focus-route-layout { grid-template-columns:1fr;gap:1rem; }.tool-route-intro { padding-top:1.7rem; } }
+}

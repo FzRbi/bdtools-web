@@ -1,6 +1,5 @@
-# BDTools browser regression QA
+# BDTools minimalist UX refinement QA
 
-- The root page loaded with the expected directory-first layout. Header anchors, active Loan EMI card scrolling, planned-tool feedback, example loading, zero-interest handling, duration-unit conversion, copy feedback, and amortization expansion all worked in the live browser.
-- The 0% regression case of ৳12,000 over 12 months returned a ৳1,000 EMI, ৳0 interest, and a final remaining balance of ৳0.
-- Direct `/loan-emi` initially returned a 404 page. The route was added, then retested successfully: it now renders and positions the active calculator. Direct `/tools` was also added and verified to render and position the directory.
-- Duplicate directory copy such as “Age Calculator Calculator” was corrected and confirmed in the live browser. No other broken navigation path or calculation inconsistency was observed during this regression pass.
+The official Kokonut UI site and SaaS UI Design Patterns library informed the adopted improvements: compact navigation, clear active and planned states, category filtering, direct interaction shortcuts, and a focused form-to-result progression. The implementation retained BDTools’ restrained public-utility identity instead of copying external branding or motion-heavy treatments.
+
+The commerce entry now reads **BDTools Seller Profit Calculator**. The `/tools` route remains a spacious directory-first experience with functional category filters, while `/loan-emi` now opens as a focused Loan EMI calculation record before discovery content. Quick duration controls were tested in the browser; the twelve-month control correctly updated the duration field and its unit to months. The active route, directory route, label consistency, Loan EMI tests, TypeScript validation, production build, desktop browser review, and mobile screenshots all passed without a verified remaining regression.

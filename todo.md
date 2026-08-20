@@ -1,7 +1,7 @@
-# BDTools browser regression checklist
+# BDTools minimalist UX refinement checklist
 
-- [x] Open the live root page and inspect the shared directory layout at desktop and mobile sizes.
-- [x] Test header anchors, active tool card navigation, related-tool planned states, and all declared sub-URLs.
-- [x] Exercise Loan EMI example loading, calculation outputs, 0% interest handling, reset, copy, print, and amortization expansion.
-- [x] Record verified inconsistencies or broken behavior, apply focused fixes, and retest affected flows.
-- [x] Save a repaired checkpoint and report the browser test outcome.
+- [x] Rename the commerce seller-profit tool card and related copy to the requested BDTools naming.
+- [x] Research Coconut UI and additional SaaS UX references for concise spacing, card hierarchy, and interaction patterns.
+- [x] Apply the selected research findings to the directory, calculator workspace, and mobile hierarchy without adding visual clutter.
+- [x] Add practical interaction improvements that make tool discovery and calculation actions clearer.
+- [x] Run browser regression tests, debug verified issues, and save the updated checkpoint.
