@@ -1,78 +1,78 @@
-# Design Direction: Repayment Ledger
+# Design Direction: BDTools Registry
 
 ## Three stylistic approaches
 
-### 1. Repayment Ledger
-**Very Brief Intro:** A practical payment worksheet inspired by loan ledgers, numbered instalment books, and careful account statements. It focuses attention on monthly payment and total cost, without mimicking a bank portal.
+### 1. BDTools Registry
+**Very Brief Intro:** A useful, structured directory of Bangladesh calculators designed like a reliable utility registry. It prioritises fast navigation, consistent tool records, and uncluttered calculation workspaces.
 
 **Probability:** 0.08
 
-### 2. Instalment Register
-**Very Brief Intro:** A clear repayment calendar arranged as a monthly register, designed to make long schedules less intimidating. It would make payment timing the dominant visual element.
+### 2. Practical Toolkit
+**Very Brief Intro:** A friendly everyday utility shelf with recognisable tool categories and concise supporting notes. It would favour approachable labels and simple cross-tool discovery.
 
 **Probability:** 0.04
 
-### 3. Cost Folio
-**Very Brief Intro:** A neutral financial worksheet that emphasises the difference between principal, interest, and fees. It would favour analytic clarity over any relationship to banking brand language.
+### 3. Bangladesh Formbook
+**Very Brief Intro:** A form-led collection that turns each calculator into a focused document. It would use formal line work and a more procedural tone across the tool suite.
 
 **Probability:** 0.09
 
-## Chosen approach: Repayment Ledger
+## Chosen approach: BDTools Registry
 
 ### Design Movement
-Contemporary **financial worksheet design**, informed by instalment books, payment vouchers, and transparent account statements rather than digital-bank dashboards.
+Contemporary **public-utility registry design**, using an editorial directory and small form records rather than a software-dashboard aesthetic.
 
 ### Core Principles
-1. The monthly EMI, total interest, and total repayment must be immediately distinguishable from all other values.
-2. Principal, fees, and interest are always shown as separate statement lines so the estimate can be inspected easily.
-3. The amortization schedule reads as an orderly ledger table, with the detailed data available but visually subordinate to the repayment summary.
-4. Results are explicitly presented as estimates; no visual or verbal cue should imply a bank offer, approval, or official term sheet.
+1. Every calculator follows a recognisable order: title, short explanation, reserved ad space, form, result, breakdown, related tools, useful content, FAQ, reserved ad space, footer.
+2. The directory should make tool discovery feel immediate while keeping each calculation workspace focused.
+3. One neutral system governs spacing, controls, buttons, type, and empty advertisement reservations across tools.
+4. Fully working tools are clearly distinguishable from planned catalogue entries; no unavailable calculation is presented as completed.
 
 ### Color Philosophy
-The surface is **ledger ivory**. **Repayment Blue #315E7C** marks money and monthly payment, **Principal Green #47745F** marks the financed amount and balance reduction, and **clay red #AF604B** marks invalid inputs or warning states. Repayment Blue is the signature brand colour.
+**Registry Green #176B3A** carries the common brand action and active-tool state; dark slate text keeps long-form utility content readable; restrained blue and clay are semantic colours for information and warnings. The palette remains intentionally compact.
 
 ### Layout Paradigm
-The page is a **repayment ledger**: a compact document header flows straight into a loan-entry desk and a payment statement. A white-space advertising break separates the high-level estimate from a expandable detailed amortization ledger, followed by explanatory notes.
+A thin persistent header identifies BDTools and anchors into the **All Tools** directory, then the active tool section uses a two-column form-and-result layout at desktop and a linear form-to-result flow on mobile. The directory, related tools, SEO content, and FAQ are all connected by shared vertical rhythm.
 
 ### Signature Elements
-1. A square **payment-marker** logo built from a simple paper voucher with two horizontal statement lines and a small checked amount box—without text.
-2. Navy double rules and monthly tick marks that organise worksheet sections.
-3. A three-column monetary statement that consistently separates principal, interest, and total repayment.
+1. A simple green square registry mark with an abstract calculator grid, no text.
+2. A thin green rule beneath active tool headings.
+3. Small category labels that identify commerce, property, personal, or finance tools.
 
 ### Interaction Philosophy
-Inputs update the estimate immediately. A clearly labelled example control can load non-bank-specific sample values. The amortization table expands intentionally and supports printing without making the initial view dense. Input errors tell the user what needs to be corrected.
+Tool cards either navigate to the active working calculator or clearly disclose that the item is planned. The active calculator updates instantly, schedule detail expands intentionally, and actions provide short clear feedback.
 
 ### Animation
-Use short 150ms transitions for focus, button feedback, and schedule expansion only. Never animate money amounts or simulate market activity. Respect reduced-motion preferences.
+Use 150ms hover and focus feedback only. No motion should make calculations harder to inspect; respect reduced-motion preferences.
 
 ### Typography System
-**Manrope** carries figures, English labels, and headings; **Noto Sans Bengali** supports Taka notation and local terms such as কিস্তি. Monetary values use tabular numerals; small notes use tracked uppercase labels; headings are compact and intentional.
+**Manrope** serves as the display and interface family, paired with **Noto Sans Bengali** for Bangla labels. Numeric outputs are tabular. Headings are compact and helpful rather than promotional.
 
 ### Brand Essence
-**A browser-only repayment worksheet for Bangladeshi users who want to understand the mathematics behind a loan estimate before they compare terms.**
+**BDTools is a structured directory of clear Bangladesh-oriented utility calculators, built for everyday decisions without unnecessary complexity.**
 
-Personality: **transparent, measured, practical**.
+Personality: **useful, calm, dependable**.
 
 ### Brand Voice
-Copy distinguishes inputs from results, calls every figure an estimate, and explains what lender-specific terms can change. Never speaks as a lender or implies that a user qualifies.
+The voice is direct, plain-language, and transparent about tool limitations. It uses no sales claims or simulated authority.
 
 Example lines:
 
-> Estimate the payment before you compare the terms.
+> Practical calculators for everyday Bangladesh decisions.
 
-> Repayment estimate only—not a bank offer or approval.
+> Estimate first. Verify official terms separately.
 
 ### Wordmark & Logo
-The payment-marker is a minimal voucher form with two ledger lines and one checked amount square, paired with “কিস্তি হিসাব” and the compact descriptor “BD LOAN EMI CALCULATOR.”
+An abstract calculator-grid registry mark pairs with “BDTools” in a compact Manrope wordmark. Tool names are always secondary to the suite identity.
 
 ### Signature Brand Color
-**Repayment Blue — #315E7C**
+**Registry Green — #176B3A**
 
 ## Style Decisions
 
-- Repayment Blue is reserved for monthly payment, interest, total repayment, and financial rules. Principal Green is reserved for financed amount and balance reduction. Clay red is reserved for invalid input and warning states.
-- Loan inputs, results, and the schedule are numbered ledger records with double-rule dividers and compact annotations.
-- Advertisement reservations are silent ruled white-space zones and never resemble functioning advertisements.
-- The document header is compact; loan entry and the live payment statement are the first dominant working experience.
-- The recurring repayment statement triad is **principal, interest, total repayment**. Monthly EMI remains the primary result in its own statement position.
-- The first major advertising reservation follows the high-level estimate, immediately before the amortization ledger.
+- Registry Green is reserved for active links, primary actions, and main result confirmation; the rest of the layout uses neutral paper surfaces and strong dark text.
+- Tool cards use concise category labels and clear availability language, never fake working forms for unimplemented calculators.
+- Every active tool uses the same ad-slot, tool-container, result, breakdown, related-tool, content, FAQ, and footer sequence.
+- The opening reads as a compact utility index; directory discovery appears before any promotional-style narrative.
+- Active calculator cards carry the one strong Registry Green availability state. Planned cards remain neutral catalogue records with reduced action emphasis.
+- Shared registry marks, record labels, and tabular figures make every section feel like one BDTools public-utility system.
