@@ -1,283 +1,257 @@
 /**
- * TAKA LEDGER — Editorial utility for Bangladesh seller profit calculations.
- * Keep the interface warm, structured, Bengali-first, and intentionally restrained.
+ * REGISTRY FIELDBOOK — Bangladesh land share calculator.
+ * Preserve the precise, light, cartographic fieldbook visual language in this page.
  */
 import { Button } from "@/components/ui/button";
 import {
+  AlertTriangle,
   Calculator,
   Check,
   Copy,
-  Info,
+  MapPinned,
+  Plus,
   Printer,
   RotateCcw,
-  Share2,
-  TrendingDown,
+  Ruler,
+  Scale,
+  Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-type FieldKey =
-  | "purchaseCost"
-  | "sellingPrice"
-  | "deliveryCharge"
-  | "packagingCost"
-  | "adCost"
-  | "otherCost"
-  | "discount"
-  | "refundAllowance"
-  | "quantity"
-  | "targetMargin";
+/** Common working values used by this calculator. Local practice can vary, especially for katha and bigha. */
+const LAND_UNITS = {
+  decimal: { label: "Decimal", bangla: "শতক", squareFeet: 435.6 },
+  shotok: { label: "Shotok", bangla: "শতক", squareFeet: 435.6 },
+  shotangsho: { label: "Shotangsho", bangla: "শতাংশ", squareFeet: 435.6 },
+  squareFeet: { label: "Square feet", bangla: "বর্গফুট", squareFeet: 1 },
+  katha: { label: "Katha", bangla: "কাঠা", squareFeet: 720 },
+  bigha: { label: "Bigha", bangla: "বিঘা", squareFeet: 14400 },
+} as const;
 
-type FormValues = Record<FieldKey, string>;
+type UnitId = keyof typeof LAND_UNITS;
+type Owner = { id: string; name: string; percentage: string };
 
-const emptyValues: FormValues = {
-  purchaseCost: "",
-  sellingPrice: "",
-  deliveryCharge: "",
-  packagingCost: "",
-  adCost: "",
-  otherCost: "",
-  discount: "",
-  refundAllowance: "",
-  quantity: "1",
-  targetMargin: "20",
-};
-
-const fieldOrder: FieldKey[] = [
-  "purchaseCost",
-  "sellingPrice",
-  "deliveryCharge",
-  "packagingCost",
-  "adCost",
-  "otherCost",
-  "discount",
-  "refundAllowance",
-  "quantity",
-  "targetMargin",
+const unitIds = Object.keys(LAND_UNITS) as UnitId[];
+const defaultOwners: Owner[] = [
+  { id: "owner-1", name: "Owner 1", percentage: "" },
+  { id: "owner-2", name: "Owner 2", percentage: "" },
 ];
-
-const fieldLabels: Record<FieldKey, string> = {
-  purchaseCost: "পণ্যের ক্রয়মূল্য",
-  sellingPrice: "বিক্রয়মূল্য",
-  deliveryCharge: "আপনার দেওয়া ডেলিভারি খরচ",
-  packagingCost: "প্যাকেজিং খরচ",
-  adCost: "প্রতি অর্ডারে বিজ্ঞাপন খরচ",
-  otherCost: "অন্যান্য ব্যবসার খরচ",
-  discount: "আপনার দেওয়া ডিসকাউন্ট",
-  refundAllowance: "রিটার্ন / রিফান্ড রিজার্ভ",
-  quantity: "অর্ডারের সংখ্যা",
-  targetMargin: "লক্ষ্য লাভের মার্জিন",
-};
-
-function initialValues(): FormValues {
-  const params = new URLSearchParams(window.location.search);
-  const next = { ...emptyValues };
-  fieldOrder.forEach((field) => {
-    const value = params.get(field);
-    if (value !== null) next[field] = value;
-  });
-  return next;
-}
 
 function safeNumber(value: string) {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
-function isInvalid(value: string) {
+function isInvalidNumber(value: string) {
   if (value.trim() === "") return false;
   const parsed = Number(value);
   return !Number.isFinite(parsed) || parsed < 0;
 }
 
-function formatTaka(value: number, compact = false) {
+function formatNumber(value: number, maxDigits = 4) {
   const safe = Number.isFinite(value) ? value : 0;
-  return new Intl.NumberFormat("bn-BD", {
-    style: "currency",
-    currency: "BDT",
-    currencyDisplay: "narrowSymbol",
-    maximumFractionDigits: compact ? 0 : 2,
+  return new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: maxDigits,
     minimumFractionDigits: 0,
   }).format(safe);
 }
 
-function formatPercent(value: number) {
-  const safe = Number.isFinite(value) ? value : 0;
-  return new Intl.NumberFormat("bn-BD", {
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 0,
-  }).format(safe) + "%";
+function unitLabel(unit: UnitId) {
+  return `${LAND_UNITS[unit].label} · ${LAND_UNITS[unit].bangla}`;
 }
 
-function AdSlot({ label, className = "" }: { label: string; className?: string }) {
+function formatArea(value: number, unit: UnitId) {
+  return `${formatNumber(value)} ${LAND_UNITS[unit].label}`;
+}
+
+function toSquareFeet(value: number, unit: UnitId) {
+  return value * LAND_UNITS[unit].squareFeet;
+}
+
+function fromSquareFeet(value: number, unit: UnitId) {
+  return value / LAND_UNITS[unit].squareFeet;
+}
+
+function makeOwner(index: number): Owner {
+  return { id: `owner-${Date.now()}-${index}`, name: `Owner ${index + 1}`, percentage: "" };
+}
+
+function UnitSelect({
+  value,
+  onChange,
+  id,
+}: {
+  value: UnitId;
+  onChange: (unit: UnitId) => void;
+  id: string;
+}) {
   return (
-    <aside className={`ad-slot no-print ${className}`} aria-label={`${label} advertisement placement`}>
-      <span>সংরক্ষিত বিজ্ঞাপন স্থান</span>
+    <select id={id} value={value} onChange={(event) => onChange(event.target.value as UnitId)}>
+      {unitIds.map((unit) => (
+        <option key={unit} value={unit}>{unitLabel(unit)}</option>
+      ))}
+    </select>
+  );
+}
+
+function AdReservation({ label, className = "" }: { label: string; className?: string }) {
+  return (
+    <aside className={`ad-reservation no-print ${className}`} aria-label={`${label} advertisement reservation`}>
+      <span>Reserved placement</span>
       <small>{label} sponsorship zone</small>
     </aside>
   );
 }
 
-function NumberField({
-  field,
-  value,
-  onChange,
-  note,
-  suffix = "৳",
-}: {
-  field: FieldKey;
-  value: string;
-  onChange: (field: FieldKey, value: string) => void;
-  note?: string;
-  suffix?: string;
-}) {
-  const invalid = isInvalid(value);
-  return (
-    <label className="field-row" htmlFor={field}>
-      <span className="field-copy">
-        <span className="field-label">{fieldLabels[field]}</span>
-        {note && <span className="field-note">{note}</span>}
-      </span>
-      <span className="input-wrap">
-        <input
-          id={field}
-          name={field}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step={field === "quantity" ? "1" : "0.01"}
-          value={value}
-          placeholder="0"
-          aria-invalid={invalid}
-          aria-describedby={note ? `${field}-note` : undefined}
-          onChange={(event) => onChange(field, event.target.value)}
-        />
-        <span className="input-suffix" aria-hidden="true">{suffix}</span>
-      </span>
-      {note && <span id={`${field}-note`} className="sr-only">{note}</span>}
-    </label>
-  );
-}
-
 export default function Home() {
-  const [values, setValues] = useState<FormValues>(initialValues);
+  const [totalLand, setTotalLand] = useState("");
+  const [landUnit, setLandUnit] = useState<UnitId>("decimal");
+  const [owners, setOwners] = useState<Owner[]>(defaultOwners);
+  const [directLand, setDirectLand] = useState("");
+  const [directUnit, setDirectUnit] = useState<UnitId>("decimal");
+  const [directPercent, setDirectPercent] = useState("");
+  const [fractionLand, setFractionLand] = useState("");
+  const [fractionUnit, setFractionUnit] = useState<UnitId>("decimal");
+  const [numerator, setNumerator] = useState("1");
+  const [denominator, setDenominator] = useState("2");
+  const [converterValue, setConverterValue] = useState("");
+  const [convertFrom, setConvertFrom] = useState<UnitId>("decimal");
+  const [convertTo, setConvertTo] = useState<UnitId>("katha");
   const [copied, setCopied] = useState(false);
 
-  const numbers = useMemo(() => {
-    return fieldOrder.reduce((accumulator, field) => {
-      accumulator[field] = safeNumber(values[field]);
-      return accumulator;
-    }, {} as Record<FieldKey, number>);
-  }, [values]);
+  const totalLandValue = safeNumber(totalLand);
+  const directLandValue = safeNumber(directLand);
+  const directPercentValue = safeNumber(directPercent);
+  const fractionLandValue = safeNumber(fractionLand);
+  const numeratorValue = safeNumber(numerator);
+  const denominatorValue = safeNumber(denominator);
+  const converterNumber = safeNumber(converterValue);
 
-  const result = useMemo(() => {
-    const quantity = numbers.quantity;
-    const revenuePerOrder = Math.max(numbers.sellingPrice - numbers.discount, 0);
-    const additionalCostPerOrder =
-      numbers.deliveryCharge +
-      numbers.packagingCost +
-      numbers.adCost +
-      numbers.otherCost +
-      numbers.refundAllowance;
-    const totalCostPerOrder = numbers.purchaseCost + additionalCostPerOrder;
-    const profitPerOrder = revenuePerOrder - totalCostPerOrder;
-    const grossRevenue = numbers.sellingPrice * quantity;
-    const totalDiscount = numbers.discount * quantity;
-    const revenueFromOrders = revenuePerOrder * quantity;
-    const productCost = numbers.purchaseCost * quantity;
-    const additionalCost = additionalCostPerOrder * quantity;
-    const totalCost = totalCostPerOrder * quantity;
-    const totalProfit = profitPerOrder * quantity;
-    const margin = revenuePerOrder > 0 ? (profitPerOrder / revenuePerOrder) * 100 : 0;
-    const markup = totalCostPerOrder > 0 ? (profitPerOrder / totalCostPerOrder) * 100 : 0;
-    const breakEven = totalCostPerOrder + numbers.discount;
-    const targetMargin = numbers.targetMargin;
-    const minimumSellingPrice =
-      targetMargin < 100 ? (totalCostPerOrder + numbers.discount) / (1 - targetMargin / 100) : null;
+  const allocation = useMemo(() => {
+    const totalPercentage = owners.reduce((sum, owner) => sum + safeNumber(owner.percentage), 0);
+    const ownerRows = owners.map((owner) => {
+      const percentage = safeNumber(owner.percentage);
+      const amount = totalLandValue * (percentage / 100);
+      return { ...owner, inputPercentage: owner.percentage, percentage, amount, squareFeet: toSquareFeet(amount, landUnit) };
+    });
+    const totalAllocated = totalLandValue * (totalPercentage / 100);
+    const unallocated = Math.max(totalLandValue - totalAllocated, 0);
+    const overAllocated = Math.max(totalAllocated - totalLandValue, 0);
 
     return {
-      quantity,
-      revenuePerOrder,
-      additionalCostPerOrder,
-      totalCostPerOrder,
-      profitPerOrder,
-      grossRevenue,
-      totalDiscount,
-      revenueFromOrders,
-      productCost,
-      additionalCost,
-      totalCost,
-      totalProfit,
-      margin,
-      markup,
-      breakEven,
-      minimumSellingPrice,
+      totalPercentage,
+      ownerRows,
+      totalAllocated,
+      unallocated,
+      overAllocated,
+      remainingPercentage: Math.max(100 - totalPercentage, 0),
+      exceeds: totalPercentage > 100.000001 || totalAllocated > totalLandValue + 0.000001,
     };
-  }, [numbers]);
+  }, [owners, totalLandValue, landUnit]);
 
-  const invalidCount = fieldOrder.filter((field) => isInvalid(values[field])).length;
-  const hasInputs = ["purchaseCost", "sellingPrice", "deliveryCharge", "packagingCost", "adCost", "otherCost", "discount", "refundAllowance"].some((field) => values[field as FieldKey] !== "");
+  const directShare = directLandValue * (directPercentValue / 100);
+  const fractionValid = denominatorValue > 0;
+  const fractionRatio = fractionValid ? numeratorValue / denominatorValue : 0;
+  const fractionShare = fractionLandValue * fractionRatio;
+  const convertedSquareFeet = toSquareFeet(converterNumber, convertFrom);
+  const convertedValue = fromSquareFeet(convertedSquareFeet, convertTo);
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    fieldOrder.forEach((field) => {
-      if (values[field] !== emptyValues[field]) params.set(field, values[field]);
+  const hasInvalidInput = [
+    totalLand,
+    directLand,
+    directPercent,
+    fractionLand,
+    numerator,
+    denominator,
+    converterValue,
+    ...owners.map((owner) => owner.percentage),
+  ].some(isInvalidNumber) || (denominator.trim() !== "" && denominatorValue === 0);
+
+  const setOwnerCount = (value: string) => {
+    const parsed = Math.max(1, Math.min(12, Math.floor(Number(value) || 1)));
+    setOwners((current) => {
+      if (parsed <= current.length) return current.slice(0, parsed);
+      return [...current, ...Array.from({ length: parsed - current.length }, (_, index) => makeOwner(current.length + index))];
     });
-    const query = params.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-  }, [values]);
-
-  const updateValue = (field: FieldKey, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
   };
 
-  const reset = () => {
-    setValues(emptyValues);
-    toast("সব তথ্য রিসেট করা হয়েছে।");
+  const updateOwner = (id: string, field: "name" | "percentage", value: string) => {
+    setOwners((current) => current.map((owner) => (owner.id === id ? { ...owner, [field]: value } : owner)));
   };
 
-  const resultText = `লাভখাতা হিসাব\nReal profit per order: ${formatTaka(result.profitPerOrder)}\nProfit margin: ${formatPercent(result.margin)}\nTotal profit (${result.quantity || 0} orders): ${formatTaka(result.totalProfit)}\nBreak-even selling price: ${formatTaka(result.breakEven)}\n${window.location.href}`;
-
-  const copyResult = async () => {
-    try {
-      await navigator.clipboard.writeText(resultText);
-      setCopied(true);
-      toast("হিসাবটি কপি করা হয়েছে।");
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast("স্বয়ংক্রিয়ভাবে কপি করা যায়নি। ব্রাউজারের কপি কমান্ড ব্যবহার করুন।");
-    }
-  };
-
-  const shareResult = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "লাভখাতা হিসাব", text: resultText, url: window.location.href });
-      } catch {
-        // The user dismissed the native share sheet; no further feedback is needed.
-      }
+  const addOwner = () => {
+    if (owners.length >= 12) {
+      toast("You can add up to 12 owners in this worksheet.");
       return;
     }
-    await copyResult();
+    setOwners((current) => [...current, makeOwner(current.length)]);
   };
 
-  const profitState = result.profitPerOrder < 0 ? "loss" : result.profitPerOrder > 0 ? "profit" : "neutral";
+  const removeOwner = (id: string) => {
+    if (owners.length === 1) {
+      toast("Keep at least one owner in the calculation.");
+      return;
+    }
+    setOwners((current) => current.filter((owner) => owner.id !== id));
+  };
+
+  const setQuickFraction = (top: number, bottom: number) => {
+    setNumerator(String(top));
+    setDenominator(String(bottom));
+  };
+
+  const resetAll = () => {
+    setTotalLand("");
+    setLandUnit("decimal");
+    setOwners(defaultOwners);
+    setDirectLand("");
+    setDirectUnit("decimal");
+    setDirectPercent("");
+    setFractionLand("");
+    setFractionUnit("decimal");
+    setNumerator("1");
+    setDenominator("2");
+    setConverterValue("");
+    setConvertFrom("decimal");
+    setConvertTo("katha");
+    toast("All land calculations have been reset.");
+  };
+
+  const copyAllocation = async () => {
+    const text = [
+      "Jomi Hishab — Land share estimate",
+      `Total land: ${formatArea(totalLandValue, landUnit)}`,
+      `Allocated: ${formatArea(allocation.totalAllocated, landUnit)} (${formatNumber(allocation.totalPercentage)}%)`,
+      `Unallocated: ${formatArea(allocation.unallocated, landUnit)}`,
+      ...allocation.ownerRows.map((owner) => `${owner.name || "Owner"}: ${formatNumber(owner.percentage)}% = ${formatArea(owner.amount, landUnit)}`),
+      "Estimate only. Check local unit practice and consult the relevant professional for legal or survey use.",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast("Allocation summary copied.");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast("Could not copy automatically. Please use your browser’s copy command.");
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#f7f4ed] text-[#232521]">
+    <div className="min-h-screen bg-[#f5f3ec] text-[#27322c]">
       <header className="site-header no-print">
         <div className="page-shell header-inner">
-          <a className="brand" href="#calculator" aria-label="লাভখাতা home">
-            <img src="/manus-storage/taka-ledger-logo_55b279ad.png" alt="" className="brand-mark" />
+          <a className="brand" href="#share-calculator" aria-label="Jomi Hishab home">
+            <img src="/manus-storage/registry-fieldbook-logo_d01a6f82.png" alt="" className="brand-mark" />
             <span>
-              <strong>লাভখাতা</strong>
-              <small>BD SELLER PROFIT CALCULATOR</small>
+              <strong>জমি হিসাব</strong>
+              <small>BD LAND SHARE CALCULATOR</small>
             </span>
           </a>
-          <div className="header-meta">
-            <span className="online-dot" aria-hidden="true" />
-            <span>Browser-only. Your numbers stay with you.</span>
-          </div>
+          <nav className="header-nav" aria-label="Calculator sections">
+            <a href="#share-calculator">Land share</a>
+            <a href="#converter">Unit converter</a>
+          </nav>
         </div>
       </header>
 
@@ -285,186 +259,174 @@ export default function Home() {
         <section className="intro-section">
           <div className="page-shell intro-grid">
             <div>
-              <p className="eyebrow"><span />Facebook seller toolkit · বাংলাদেশ</p>
-              <h1>আপনার আসল লাভ,<br /><em>এক নজরে।</em></h1>
-              <p className="intro-copy">
-                পণ্যের দাম, ডেলিভারি, বিজ্ঞাপন আর অন্যান্য খরচ যোগ করুন। লাভ, মার্জিন এবং ব্রেক-ইভেন দাম সঙ্গে সঙ্গে দেখুন।
-              </p>
+              <p className="eyebrow"><span />Bangladesh land calculation</p>
+              <h1>Calculate the share<br /><em>before you divide the land.</em></h1>
+              <p className="intro-copy">Estimate individual land shares, check remaining allocation, and convert the units people commonly use in Bangladesh—without a login or an external service.</p>
             </div>
             <div className="intro-note">
-              <Info size={18} aria-hidden="true" />
-              <p><strong>আপনার তথ্য আপনার কাছেই।</strong> সব হিসাব এই ব্রাউজারেই হয়। সাইন-আপ বা কাস্টমার তথ্য সংরক্ষণের প্রয়োজন নেই।</p>
+              <MapPinned size={19} aria-hidden="true" />
+              <p><strong>Practical, not official.</strong> Use these figures for mathematical estimation. Land records, surveys, deeds, mutation, and regional unit practice must be checked separately.</p>
             </div>
           </div>
-          <div className="paper-divider" aria-hidden="true" />
+          <div className="fieldbook-divider" aria-hidden="true" />
         </section>
 
         <div className="page-shell">
-          <AdSlot label="Top banner" className="ad-top" />
+          <AdReservation label="Top banner" className="ad-top" />
 
-          <section id="calculator" className="calculator-layout" aria-label="Profit calculator">
-            <form className="ledger-form" onSubmit={(event) => event.preventDefault()}>
-              <div className="ledger-heading">
+          <section id="share-calculator" className="share-layout" aria-labelledby="share-title">
+            <form className="fieldbook-form" onSubmit={(event) => event.preventDefault()}>
+              <div className="section-heading">
                 <div>
-                  <p className="section-kicker">০১ · তথ্য দিন</p>
-                  <h2>আপনার অর্ডারের খরচ</h2>
+                  <p className="section-kicker">01 · Total land share</p>
+                  <h2 id="share-title">Allocate land by owner</h2>
                 </div>
-                <Button type="button" variant="ghost" onClick={reset} className="reset-button">
-                  <RotateCcw size={15} aria-hidden="true" /> রিসেট
-                </Button>
+                <Button type="button" variant="ghost" onClick={resetAll} className="reset-button"><RotateCcw size={15} aria-hidden="true" /> Reset all</Button>
               </div>
 
-              {invalidCount > 0 && (
-                <div className="validation-note" role="status">
-                  <Info size={16} aria-hidden="true" />
-                  ভুল বা ঋণাত্মক {invalidCount}টি সংখ্যা ৳0 ধরা হয়েছে। শূন্য বা তার বেশি পরিমাণ দিন।
-                </div>
+              {hasInvalidInput && (
+                <div className="validation-note" role="status"><AlertTriangle size={16} aria-hidden="true" />Negative or invalid amounts are treated as 0. Use a positive number and a fraction denominator above 0.</div>
               )}
 
-              <fieldset className="ledger-section">
-                <legend>পণ্য ও বিক্রয়</legend>
-                <NumberField field="purchaseCost" value={values.purchaseCost} onChange={updateValue} note="একটি পণ্য কিনতে আপনার আসল খরচ।" />
-                <NumberField field="sellingPrice" value={values.sellingPrice} onChange={updateValue} note="ডিসকাউন্টের আগের তালিকাভুক্ত মূল্য।" />
-                <NumberField field="discount" value={values.discount} onChange={updateValue} note="প্রতি অর্ডারে আপনার বহন করা ছাড়।" />
-              </fieldset>
+              <div className="input-grid total-land-grid">
+                <label className="field-label-wrap" htmlFor="total-land">
+                  <span>Total land amount</span>
+                  <input id="total-land" className="numeric-input" type="number" min="0" step="any" inputMode="decimal" placeholder="e.g. 10" value={totalLand} onChange={(event) => setTotalLand(event.target.value)} aria-invalid={isInvalidNumber(totalLand)} />
+                </label>
+                <label className="field-label-wrap" htmlFor="total-unit">
+                  <span>Unit in use</span>
+                  <UnitSelect id="total-unit" value={landUnit} onChange={setLandUnit} />
+                </label>
+              </div>
 
-              <fieldset className="ledger-section">
-                <legend>প্রতি অর্ডারের খরচ</legend>
-                <NumberField field="deliveryCharge" value={values.deliveryCharge} onChange={updateValue} note="শুধু আপনি যে ডেলিভারি খরচ দেন, সেটি লিখুন।" />
-                <NumberField field="packagingCost" value={values.packagingCost} onChange={updateValue} />
-                <NumberField field="adCost" value={values.adCost} onChange={updateValue} note="একটি নিশ্চিত অর্ডারের গড় Meta/Facebook বিজ্ঞাপন খরচ।" />
-                <NumberField field="otherCost" value={values.otherCost} onChange={updateValue} note="যেমন পেমেন্ট ফি, শ্রম বা প্ল্যাটফর্ম চার্জ।" />
-                <NumberField field="refundAllowance" value={values.refundAllowance} onChange={updateValue} note="রিটার্ন, ক্যানসেল বা রিফান্ডের জন্য ঐচ্ছিক রিজার্ভ।" />
-              </fieldset>
+              <div className="owner-heading">
+                <div>
+                  <span className="field-section-title">Owner allocation</span>
+                  <small>Add each owner’s percentage. The total should not exceed 100%.</small>
+                </div>
+                <label className="owner-count" htmlFor="owner-count">Owners
+                  <input id="owner-count" type="number" min="1" max="12" value={owners.length} onChange={(event) => setOwnerCount(event.target.value)} />
+                </label>
+              </div>
 
-              <fieldset className="ledger-section ledger-section-last">
-                <legend>বিক্রয়ের পরিকল্পনা</legend>
-                <NumberField field="quantity" value={values.quantity} onChange={updateValue} suffix="অর্ডার" note="একই ধরনের কতটি অর্ডারের হিসাব চান।" />
-                <NumberField field="targetMargin" value={values.targetMargin} onChange={updateValue} suffix="%" note="ন্যূনতম বিক্রয়মূল্য দেখাতে ব্যবহার হবে।" />
-              </fieldset>
+              <div className="owner-table" role="table" aria-label="Owner allocation entries">
+                <div className="owner-table-head" role="row"><span role="columnheader">Owner</span><span role="columnheader">Share</span><span role="columnheader">Estimated land</span><span aria-hidden="true" /></div>
+                {allocation.ownerRows.map((owner, index) => (
+                  <div className="owner-row" role="row" key={owner.id}>
+                    <label className="owner-name-field" htmlFor={`owner-name-${owner.id}`}>
+                      <span className="sr-only">Owner {index + 1} name</span>
+                      <input id={`owner-name-${owner.id}`} type="text" value={owner.name} placeholder={`Owner ${index + 1}`} onChange={(event) => updateOwner(owner.id, "name", event.target.value)} />
+                    </label>
+                    <label className="percent-field" htmlFor={`owner-share-${owner.id}`}>
+                      <span className="sr-only">{owner.name || `Owner ${index + 1}`} percentage</span>
+                      <input id={`owner-share-${owner.id}`} type="number" min="0" step="any" inputMode="decimal" placeholder="0" value={owner.inputPercentage} onChange={(event) => updateOwner(owner.id, "percentage", event.target.value)} aria-invalid={isInvalidNumber(owner.inputPercentage)} />
+                      <b>%</b>
+                    </label>
+                    <output className="owner-output">{formatArea(owner.amount, landUnit)}</output>
+                    <button type="button" className="remove-owner" onClick={() => removeOwner(owner.id)} aria-label={`Remove ${owner.name || `owner ${index + 1}`}`}><Trash2 size={15} aria-hidden="true" /></button>
+                  </div>
+                ))}
+              </div>
+
+              <button type="button" className="add-owner" onClick={addOwner}><Plus size={16} aria-hidden="true" /> Add another owner</button>
             </form>
 
-            <aside className="result-statement" aria-live="polite">
-              <div className="result-statement-top">
+            <aside className="allocation-statement" aria-live="polite">
+              <div className="statement-heading">
                 <div>
-                  <p className="section-kicker">০২ · আপনার ফলাফল</p>
-                  <h2>লাভের সারাংশ</h2>
+                  <p className="section-kicker">Live allocation</p>
+                  <h2>Share statement</h2>
                 </div>
-                <Calculator size={21} aria-hidden="true" />
+                <Scale size={21} aria-hidden="true" />
               </div>
 
-              <div className={`primary-profit ${profitState}`}>
-                <span>প্রতি অর্ডারে আসল লাভ</span>
-                <strong>{formatTaka(result.profitPerOrder)}</strong>
-                <small>{result.profitPerOrder < 0 ? "প্রতিটি অর্ডারে আপনার ক্ষতি হচ্ছে।" : result.profitPerOrder > 0 ? "তালিকাভুক্ত সব খরচ ও ডিসকাউন্ট বাদে।" : "ফল দেখতে বিক্রয়মূল্য ও খরচ লিখুন।"}</small>
+              <div className={`allocation-primary ${allocation.exceeds ? "over" : ""}`}>
+                <span>Total allocated land</span>
+                <strong>{formatArea(allocation.totalAllocated, landUnit)}</strong>
+                <small>{formatNumber(allocation.totalPercentage)}% of your entered total</small>
               </div>
 
-              <div className="score-grid">
-                <div>
-                  <span>লাভের মার্জিন</span>
-                  <strong>{formatPercent(result.margin)}</strong>
-                </div>
-                <div>
-                  <span>মোট লাভ</span>
-                  <strong className={result.totalProfit < 0 ? "text-loss" : ""}>{formatTaka(result.totalProfit, true)}</strong>
-                  <small>{result.quantity || 0} অর্ডার</small>
-                </div>
+              <div className={`allocation-bar ${allocation.exceeds ? "over" : ""}`} aria-label={`${formatNumber(allocation.totalPercentage)} percent allocated`}>
+                <span style={{ width: `${Math.min(allocation.totalPercentage, 100)}%` }} />
               </div>
 
-              <AdSlot label="Result-area" className="ad-result" />
+              {allocation.exceeds ? (
+                <div className="over-warning"><AlertTriangle size={17} aria-hidden="true" /><p><strong>Allocation exceeds the total.</strong> Reduce owner percentages by {formatNumber(allocation.totalPercentage - 100)}% or {formatArea(allocation.overAllocated, landUnit)}.</p></div>
+              ) : (
+                <div className="remaining-block"><span>Still unallocated</span><strong>{formatArea(allocation.unallocated, landUnit)}</strong><small>{formatNumber(allocation.remainingPercentage)}% remaining</small></div>
+              )}
 
-              <div className="key-prices">
-                <div>
-                  <span>ব্রেক-ইভেন বিক্রয়মূল্য</span>
-                  <strong>{formatTaka(result.breakEven)}</strong>
-                  <small>সব খরচ তুলতে ন্যূনতম তালিকাভুক্ত মূল্য।</small>
-                </div>
-                <div>
-                  <span>{formatPercent(numbers.targetMargin)} মার্জিনের জন্য ন্যূনতম মূল্য</span>
-                  <strong>{result.minimumSellingPrice === null ? "লক্ষ্য 100% এর নিচে দিন" : formatTaka(result.minimumSellingPrice)}</strong>
-                  <small>{result.minimumSellingPrice === null ? "বাস্তবসম্মত লাভের মার্জিন বেছে নিন।" : "আপনার ডিসকাউন্ট ও সব খরচসহ।"}</small>
-                </div>
+              <div className="statement-facts">
+                <div><span>Total entered</span><strong>{formatArea(totalLandValue, landUnit)}</strong></div>
+                <div><span>Square feet equivalent</span><strong>{formatNumber(toSquareFeet(totalLandValue, landUnit), 2)} sq ft</strong></div>
               </div>
+
+              <AdReservation label="Calculator-side" className="ad-side" />
 
               <div className="statement-actions no-print">
-                <Button type="button" onClick={copyResult} className="action-primary">
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                  {copied ? "কপি হয়েছে" : "হিসাব কপি করুন"}
-                </Button>
-                <Button type="button" variant="outline" onClick={shareResult} className="action-secondary">
-                  <Share2 size={16} aria-hidden="true" /> শেয়ার
-                </Button>
-                <Button type="button" variant="outline" onClick={() => window.print()} className="action-secondary">
-                  <Printer size={16} aria-hidden="true" /> প্রিন্ট
-                </Button>
+                <Button type="button" onClick={copyAllocation} className="action-primary">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "Copied" : "Copy share summary"}</Button>
+                <Button type="button" variant="outline" onClick={() => window.print()} className="action-secondary"><Printer size={16} aria-hidden="true" /> Print</Button>
               </div>
             </aside>
           </section>
 
-          <AdSlot label="Horizontal" className="ad-horizontal" />
+          <AdReservation label="In-content" className="ad-content" />
 
-          <section className="breakdown-section" aria-labelledby="breakdown-title">
-            <div className="section-header-row">
-              <div>
-                <p className="section-kicker">০৩ · হিসাব বুঝুন</p>
-                <h2 id="breakdown-title">হিসাবের বিস্তারিত</h2>
-              </div>
-              {result.totalProfit < 0 && <span className="loss-flag"><TrendingDown size={15} aria-hidden="true" /> ক্ষতি হচ্ছে</span>}
+          <section className="methods-section" aria-labelledby="methods-title">
+            <div className="section-heading methods-heading">
+              <div><p className="section-kicker">02 · Other ways to estimate</p><h2 id="methods-title">Find one specific share</h2></div>
+              <p>Use a percentage when it is written in a record, or enter a fraction such as 3/8 when that is how the share is described.</p>
             </div>
-            {!hasInputs && <p className="empty-breakdown">উপরে প্রথম পরিমাণটি দিন। সব মোট সঙ্গে সঙ্গে আপডেট হবে।</p>}
-            <div className="breakdown-table" role="table" aria-label="Calculation breakdown">
-              <div className="breakdown-row breakdown-head" role="row"><span role="columnheader">হিসাব</span><span role="columnheader">প্রতি অর্ডার</span><span role="columnheader">{result.quantity || 0} অর্ডারের জন্য</span></div>
-              <div className="breakdown-row" role="row"><span role="cell">মোট বিক্রয় <small>তালিকাভুক্ত মূল্য × অর্ডার</small></span><strong role="cell">{formatTaka(numbers.sellingPrice)}</strong><strong role="cell">{formatTaka(result.grossRevenue)}</strong></div>
-              <div className="breakdown-row" role="row"><span role="cell">বাদ: ডিসকাউন্ট <small>ডিসকাউন্ট × অর্ডার</small></span><strong role="cell">− {formatTaka(numbers.discount)}</strong><strong role="cell">− {formatTaka(result.totalDiscount)}</strong></div>
-              <div className="breakdown-row revenue-row" role="row"><span role="cell">ডিসকাউন্টের পর আয়</span><strong role="cell">{formatTaka(result.revenuePerOrder)}</strong><strong role="cell">{formatTaka(result.revenueFromOrders)}</strong></div>
-              <div className="breakdown-row" role="row"><span role="cell">পণ্যের ক্রয়মূল্য</span><strong role="cell">− {formatTaka(numbers.purchaseCost)}</strong><strong role="cell">− {formatTaka(result.productCost)}</strong></div>
-              <div className="breakdown-row" role="row"><span role="cell">অন্যান্য খরচ <small>ডেলিভারি, প্যাকেজিং, বিজ্ঞাপন ও রিফান্ড রিজার্ভ</small></span><strong role="cell">− {formatTaka(result.additionalCostPerOrder)}</strong><strong role="cell">− {formatTaka(result.additionalCost)}</strong></div>
-              <div className="breakdown-row total-row" role="row"><span role="cell">আসল লাভ</span><strong role="cell" className={result.profitPerOrder < 0 ? "text-loss" : ""}>{formatTaka(result.profitPerOrder)}</strong><strong role="cell" className={result.totalProfit < 0 ? "text-loss" : ""}>{formatTaka(result.totalProfit)}</strong></div>
+
+            <div className="method-grid">
+              <article className="method-panel" data-note="Field note A · share" aria-labelledby="direct-title">
+                <div className="method-title"><span className="method-number">A</span><div><p className="section-kicker">Direct percentage</p><h3 id="direct-title">One owner’s percentage</h3></div></div>
+                <div className="input-grid compact-grid">
+                  <label className="field-label-wrap" htmlFor="direct-land"><span>Total land</span><input id="direct-land" className="numeric-input" type="number" min="0" step="any" inputMode="decimal" placeholder="0" value={directLand} onChange={(event) => setDirectLand(event.target.value)} /></label>
+                  <label className="field-label-wrap" htmlFor="direct-unit"><span>Unit</span><UnitSelect id="direct-unit" value={directUnit} onChange={setDirectUnit} /></label>
+                </div>
+                <label className="field-label-wrap percent-wide" htmlFor="direct-percent"><span>Individual ownership percentage</span><div className="percent-input"><input id="direct-percent" className="numeric-input" type="number" min="0" step="any" inputMode="decimal" placeholder="e.g. 25" value={directPercent} onChange={(event) => setDirectPercent(event.target.value)} /><b>%</b></div></label>
+                <div className="method-result"><span>Individual land share</span><strong>{formatArea(directShare, directUnit)}</strong><small>≈ {formatNumber(fromSquareFeet(toSquareFeet(directShare, directUnit), "decimal"))} decimal · {formatNumber(toSquareFeet(directShare, directUnit), 2)} sq ft</small></div>
+              </article>
+
+              <article className="method-panel fraction-panel" data-note="Field note B · fraction" aria-labelledby="fraction-title">
+                <div className="method-title"><span className="method-number">B</span><div><p className="section-kicker">Fraction share</p><h3 id="fraction-title">Written as a fraction</h3></div></div>
+                <div className="input-grid compact-grid">
+                  <label className="field-label-wrap" htmlFor="fraction-land"><span>Total land</span><input id="fraction-land" className="numeric-input" type="number" min="0" step="any" inputMode="decimal" placeholder="0" value={fractionLand} onChange={(event) => setFractionLand(event.target.value)} /></label>
+                  <label className="field-label-wrap" htmlFor="fraction-unit"><span>Unit</span><UnitSelect id="fraction-unit" value={fractionUnit} onChange={setFractionUnit} /></label>
+                </div>
+                <div className="fraction-entry">
+                  <label htmlFor="numerator"><span>Numerator</span><input id="numerator" className="numeric-input" type="number" min="0" step="1" inputMode="numeric" value={numerator} onChange={(event) => setNumerator(event.target.value)} /></label>
+                  <span aria-hidden="true">÷</span>
+                  <label htmlFor="denominator"><span>Denominator</span><input id="denominator" className="numeric-input" type="number" min="1" step="1" inputMode="numeric" value={denominator} onChange={(event) => setDenominator(event.target.value)} aria-invalid={!fractionValid} /></label>
+                </div>
+                <div className="quick-fractions no-print" aria-label="Common fractions"><button type="button" onClick={() => setQuickFraction(1, 2)}>1/2</button><button type="button" onClick={() => setQuickFraction(1, 3)}>1/3</button><button type="button" onClick={() => setQuickFraction(1, 4)}>1/4</button><button type="button" onClick={() => setQuickFraction(3, 8)}>3/8</button><button type="button" onClick={() => setQuickFraction(5, 16)}>5/16</button></div>
+                <div className="method-result"><span>Land share for {numerator || "0"}/{denominator || "?"}</span><strong>{fractionValid ? formatArea(fractionShare, fractionUnit) : "Enter a valid denominator"}</strong><small>{fractionValid ? `This equals ${formatNumber(fractionRatio * 100)}% of the total land.` : "A denominator cannot be zero."}</small></div>
+              </article>
             </div>
-            <p className="formula-note">লাভের মার্জিন = আসল লাভ ÷ ডিসকাউন্টের পর আয়। মার্কআপ = আসল লাভ ÷ মোট খরচ। আপনার বর্তমান মার্কআপ <strong>{formatPercent(result.markup)}</strong>।</p>
           </section>
 
-          <AdSlot label="In-content" className="ad-content" />
+          <AdReservation label="Mid-page" className="ad-mid" />
 
-          <section className="guide-grid" aria-label="Calculator guide and frequently asked questions">
-            <article className="guide-card">
-              <p className="section-kicker">দাম ঠিক করার আগে</p>
-              <h2>একবার এগুলো দেখুন</h2>
-              <ol>
-                <li>পণ্য কিনতে আপনার আসল খরচটি দিন।</li>
-                <li>ডেলিভারি, প্যাকেজিং এবং গড় বিজ্ঞাপন খরচ যোগ করুন।</li>
-                <li>ক্যানসেল বা রিটার্ন থাকলে একটি রিজার্ভ রাখুন।</li>
-                <li>ক্ষতি এড়াতে ব্রেক-ইভেন মূল্যটি দেখে নিন।</li>
-              </ol>
-            </article>
-            <section className="faq-card" aria-labelledby="faq-title">
-              <p className="section-kicker">সাধারণ প্রশ্ন</p>
-              <h2 id="faq-title">জেনে নিন</h2>
-              <details open>
-                <summary>প্রতি অর্ডারে আসল লাভ কী?</summary>
-                <p>পণ্যের খরচ, ডেলিভারি, প্যাকেজিং, বিজ্ঞাপন, ডিসকাউন্ট, রিটার্ন রিজার্ভ এবং আপনার দেওয়া অন্যান্য খরচ বাদ দেওয়ার পর যে টাকা থাকে।</p>
-              </details>
-              <details>
-                <summary>ব্রেক-ইভেন মূল্য খরচের চেয়ে বেশি কেন?</summary>
-                <p>এতে সব তালিকাভুক্ত খরচ ও আপনার ডিসকাউন্ট আছে। তাই ক্ষতি এড়াতে ন্যূনতম কী দাম দেখাতে হবে, তা দেখা যায়।</p>
-              </details>
-              <details>
-                <summary>আমার হিসাব কি কোথাও রাখা হয়?</summary>
-                <p>না। হিসাব আপনার ব্রাউজারেই হয়। শেয়ার করার সুবিধার জন্য শুধু লিংকে দেওয়া মানগুলো দেখা যায়।</p>
-              </details>
-            </section>
+          <section id="converter" className="converter-section" data-note="Field note C · unit conversion" aria-labelledby="converter-title">
+            <div className="converter-copy"><p className="section-kicker">03 · Land unit converter</p><h2 id="converter-title">Convert familiar Bangladesh land units</h2><p>Choose a unit, enter an amount, and compare it with another common unit. Decimal, শতক, and শতাংশ use the same base area in this calculator.</p><div className="conversion-note"><Ruler size={18} aria-hidden="true" /><span>Working assumptions: 1 decimal / শতক / শতাংশ = 435.6 sq ft; 1 katha = 720 sq ft; 1 bigha = 14,400 sq ft (20 katha). Local practice can differ.</span></div></div>
+            <div className="converter-workspace">
+              <label className="field-label-wrap" htmlFor="convert-value"><span>Amount to convert</span><input id="convert-value" className="numeric-input" type="number" min="0" step="any" inputMode="decimal" placeholder="e.g. 10" value={converterValue} onChange={(event) => setConverterValue(event.target.value)} /></label>
+              <div className="converter-selects"><label className="field-label-wrap" htmlFor="convert-from"><span>From</span><UnitSelect id="convert-from" value={convertFrom} onChange={setConvertFrom} /></label><span className="to-marker" aria-hidden="true">→</span><label className="field-label-wrap" htmlFor="convert-to"><span>To</span><UnitSelect id="convert-to" value={convertTo} onChange={setConvertTo} /></label></div>
+              <div className="conversion-result"><span>Converted amount</span><strong>{formatArea(convertedValue, convertTo)}</strong><small>{formatNumber(convertedSquareFeet, 2)} square feet based on the selected working assumptions.</small></div>
+            </div>
           </section>
 
-          <AdSlot label="Bottom" className="ad-bottom" />
+          <section className="reference-section" aria-label="Calculator disclaimer and frequently asked questions">
+            <article className="disclaimer-card"><p className="section-kicker">Important</p><h2>This is an estimate, not a land record.</h2><p>জমি হিসাব only performs mathematical calculations from the figures you enter. It is not a legal land record, survey, deed, mutation document, title opinion, or a government authority. For a transaction, inheritance division, boundary matter, or official record, consult the relevant surveyor, lawyer, or authority.</p></article>
+            <section className="faq-card" aria-labelledby="faq-title"><p className="section-kicker">FAQ</p><h2 id="faq-title">Land calculation questions</h2><details open><summary>Can I use this for inherited land shares?</summary><p>You can use it to estimate the arithmetic after you know the intended percentage or fraction. It does not determine legal heirs, rights, or a binding partition.</p></details><details><summary>Why does the calculator mention local unit practice?</summary><p>Decimal and square feet are commonly standardised, while katha and bigha can be used differently by locality. Confirm the locally agreed basis before relying on a conversion.</p></details><details><summary>Does this save my land details?</summary><p>No. All calculations run in your browser. There is no account, server-side calculation, or land-information database.</p></details></section>
+          </section>
+
+          <AdReservation label="Bottom banner" className="ad-bottom" />
         </div>
       </main>
 
-      <footer className="site-footer no-print">
-        <div className="page-shell footer-inner">
-          <p><strong>লাভখাতা</strong> · বাংলাদেশের অনলাইন ব্যবসার জন্য ব্যবহারিক লাভের ক্যালকুলেটর।</p>
-          <p>Facebook seller, home business ও ছোট অনলাইন দোকানের জন্য তৈরি।</p>
-        </div>
-      </footer>
+      <footer className="site-footer no-print"><div className="page-shell footer-inner"><p><strong>জমি হিসাব</strong> · Bangladesh land share calculator and unit converter.</p><p>For estimation only. Verify local practice and official records separately.</p></div></footer>
     </div>
   );
 }
