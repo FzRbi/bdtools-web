@@ -87,3 +87,10 @@
   .focused-tool + .ad-large { margin-top:3rem; }
   @media (max-width:700px) { .focus-route-layout { grid-template-columns:1fr;gap:1rem; }.tool-route-intro { padding-top:1.7rem; } }
 }
+@layer components {
+  /* Conservative interaction pass: selected shortcuts, unavailable-state clarity, and no repeated focused-route header controls. */
+  .quick-terms button.selected { border-color:#176b3a;background:#176b3a;color:#fff; }
+  .result-actions button:disabled { border-color:#dfe5e1!important;background:#edf1ee!important;color:#9aa49e!important;cursor:not-allowed; }
+  .schedule-unavailable { margin-top:1rem;padding:1rem;border-top:3px double #c8d4cc;border-bottom:1px solid #dfe5e1;background:#fff;color:#6f7b73;font-size:.75rem;line-height:1.5; }
+  .focused-tool .active-heading { margin-bottom:.15rem; }
+}

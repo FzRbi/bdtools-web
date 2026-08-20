@@ -1,7 +1,7 @@
-# BDTools minimalist UX refinement checklist
+# Conservative BDTools interaction refinement checklist
 
-- [x] Rename the commerce seller-profit tool card and related copy to the requested BDTools naming.
-- [x] Research Coconut UI and additional SaaS UX references for concise spacing, card hierarchy, and interaction patterns.
-- [x] Apply the selected research findings to the directory, calculator workspace, and mobile hierarchy without adding visual clutter.
-- [x] Add practical interaction improvements that make tool discovery and calculation actions clearer.
-- [x] Run browser regression tests, debug verified issues, and save the updated checkpoint.
+- [x] Inspect the active `/tools` and `/loan-emi` routes for verified overlap, redundant components, and unclear interactive states.
+- [x] Preserve the current BDTools Registry layout, colour system, route hierarchy, and existing calculator behaviour.
+- [x] Remove only confirmed redundant UI and add focused interactions that improve calculator use and tool discovery.
+- [x] Test desktop and mobile flows, including deep links, controls, calculation results, and schedule behaviour.
+- [x] Save the refined checkpoint and report exactly what changed.
