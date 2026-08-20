@@ -1,6 +1,6 @@
-# Rate Folio pre-delivery QA
+# Date Register pre-delivery QA
 
-- The completed tool provides browser-only total-price, known-total unit-rate, budget-area, and multi-parcel calculations using centralised Bangladesh land-unit assumptions and Taka formatting.
-- The final desktop view confirms the compact folio title strip, live financial statement, folio annotations, rate-versus-area colour semantics, restrained advertising reservations, transparent disclaimer, and parcel ledger hierarchy.
-- The final mobile view at 390px confirms that all calculator inputs, the live result statement, parcel rows, summary, disclaimer, and FAQ stack without horizontal overflow.
-- TypeScript validation and the production build passed after the final Rate Folio refinements.
+- The deterministic age test suite passed standard calendar, leap-span, February 29 birthday fallback, leap-day difference, and past-reference validation cases.
+- TypeScript validation and the production build passed after the date-handling implementation.
+- Desktop review confirmed the Date Register hierarchy, date record, live age statement, birthday milestone, independent date tools, legal limitation language, and quiet ad zones.
+- Mobile review at 390px confirmed that date inputs, age columns, live statement, related date records, disclaimer, and FAQ stack without horizontal overflow.

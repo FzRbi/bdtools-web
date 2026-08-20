@@ -1,78 +1,75 @@
-# Design Direction: Rate Folio
+# Design Direction: Date Register
 
 ## Three stylistic approaches
 
-### 1. Rate Folio
-**Very Brief Intro:** A precise property-cost worksheet influenced by Bangladesh conveyance forms, rate books, and parcel annotations. It turns area and price into a calm, transparent record rather than a finance dashboard.
+### 1. Date Register
+**Very Brief Intro:** A precise calendar-and-record utility inspired by civil date forms, diary registers, and printed milestones. It makes date arithmetic feel dependable without looking like a government portal.
 
-**Probability:** 0.07
+**Probability:** 0.06
 
-### 2. Plot Receipt
-**Very Brief Intro:** A compact, receipt-like utility inspired by practical market paperwork. It would prioritise a single answer and detailed arithmetic in a recognisably local, tactile structure.
+### 2. Birthday Ledger
+**Very Brief Intro:** A gently celebratory but still practical worksheet that highlights milestones, next birthdays, and elapsed time. It would use warmer paper tones while avoiding novelty or childlike styling.
 
-**Probability:** 0.04
+**Probability:** 0.03
 
-### 3. Survey Price Index
-**Very Brief Intro:** A disciplined cartographic calculation interface that treats price comparisons as measured spatial notes. It would give conversion and parcel comparison a distinctly analytical voice.
+### 3. Chronology Index
+**Very Brief Intro:** A restrained index-card system built around dates, intervals, and chronological comparison. It would emphasise logical order and clear mathematical relationship between dates.
 
 **Probability:** 0.09
 
-## Chosen approach: Rate Folio
+## Chosen approach: Date Register
 
 ### Design Movement
-Contemporary **financial fieldbook design**, blending property rate ledgers, editorial tabulation, and quietly precise spatial documents.
+Contemporary **documentary calendar design**, taking cues from chronicle registers, official date forms, and methodical editorial chronology.
 
 ### Core Principles
-1. The user’s principal answer—total value, unit rate, or affordable area—must lead every calculation surface.
-2. Price, area, and unit are always visibly paired, so a calculation can be reviewed as a transparent record.
-3. Use ruled statements, small annotations, and warm paper tone instead of card-heavy dashboards.
-4. Present the tool as mathematical assistance only, never a valuation, rate source, or investment recommendation.
+1. The main age calculation is treated as a clear date record: birth date, reference date, and the elapsed years/months/days are visible together.
+2. Important calendar facts are organised as labelled milestones, not as a dashboard of disconnected metrics.
+3. Use date lines, small monthly tick marks, and paper-like spacing to create order without decoration.
+4. Explain that all results are mathematical date calculations, not a determination of legal, institutional, or government eligibility.
 
 ### Color Philosophy
-The palette uses **folio cream** for the work surface, **Rate Ink #233C58** for pricing and financial values, **Plot Green #3D725E** for valid land-area figures, and **clay red #AD604A** for mistakes or unavailable calculations. Rate Ink is the signature colour.
+The palette is **calendar white** with **Chronicle Blue #365C79** for reliable primary date values, **Milestone Green #4E7B64** for next-birthday and positive date states, and **clay red #AF604B** for invalid dates or unmet requirements. Chronicle Blue is the signature brand colour.
 
 ### Layout Paradigm
-The page is a **rate folio**. A narrow title strip leads to an active calculation desk with three clearly numbered methods. A compact rate statement attaches to the desk on larger screens. Parcel comparison is treated as a ledger table below rather than a separate analytical dashboard.
+The page behaves as a **date register**. A compact title strip leads directly into the primary birth-date record and a live age statement. Date-specific age, age difference, and requirement checks are linked records beneath it—each one numbered, independently understandable, and visually tied by the same calendar rule.
 
 ### Signature Elements
-1. A square **rate-marker** logo showing a simple parcel corner and a diagonal price tick, without text.
-2. Dark-blue double rules that divide statements and calculation entries.
-3. Small “folio” annotations that identify each calculation method and its assumption.
+1. A square **calendar-marker** logo: a simplified calendar page with a single highlighted day square, no text.
+2. A thin horizontal date rule with recurring monthly ticks between major document sections.
+3. Calendar-column result blocks that distinguish years, months, and days without a chart.
 
 ### Interaction Philosophy
-Controls update results instantly. Users can switch between the three calculations without changing page location, add or remove comparison parcels deliberately, and copy or print a transparent summary. Errors describe the required correction in neutral language.
+Dates are deliberate entries. Results update immediately after valid dates are supplied; a “use today” control makes reference-date intent visible. Warnings never shift the page or imply an official eligibility decision. Copy and print actions preserve a transparent record.
 
 ### Animation
-Use brief 150ms focus, colour, and opacity transitions only. Actions feel responsive but static enough for a serious property-cost worksheet. Respect reduced motion preferences.
+Use only brief 150ms focus, value-state, and button-press transitions. Do not animate elapsed time, calendar values, or countdowns. Respect reduced-motion preferences.
 
 ### Typography System
-**Manrope** provides all English, tabular values, and headings; **Noto Sans Bengali** supplies local unit terms and Bangla search-context labels. Values use tabular figures, section titles are compact and bold, and annotations use small tracked capitals. Avoid expressive display type.
+**Manrope** supplies English labels, headings, and calendar figures; **Noto Sans Bengali** is used for supportive local terms such as বয়স and জন্মদিন. Big figures use tabular numerals; annotated labels are tracked and compact; headings are measured rather than promotional.
 
 ### Brand Essence
-**A browser-only worksheet for Bangladeshi users who need transparent land-price arithmetic before they compare, budget, or discuss a parcel.**
+**A browser-only date register for people in Bangladesh who need accurate, explainable age and birthday arithmetic.**
 
-Personality: **measured, practical, transparent**.
+Personality: **reliable, calm, precise**.
 
 ### Brand Voice
-Headlines are direct, cautionary copy is precise, and actions explain the record they create. Do not promise the “best price,” imply market insight, or sound like a property listing.
+Use plain, factual language: it describes what the dates produce and avoids claiming legal or official standing. The utility feels practical for forms and life milestones without supplying institutional advice.
 
 Example lines:
 
-> Check the arithmetic before you compare the land.
+> See the exact time between two dates.
 
-> Price result only—not a market valuation.
+> Date calculation only—not an eligibility decision.
 
 ### Wordmark & Logo
-The rate-marker is a square parcel corner crossed by a single rate tick, paired with “জমির রেট” and a compact “BD LAND RATE CALCULATOR” descriptor. It should read as a controlled instrument, not a real-estate brand.
+The calendar-marker is a compact outlined calendar page with one filled day cell, paired with “বয়স হিসাব” and a modest “BD AGE CALCULATOR” descriptor.
 
 ### Signature Brand Color
-**Rate Ink — #233C58**
+**Chronicle Blue — #365C79**
 
 ## Style Decisions
 
-- Rate Ink is reserved for price and money; Plot Green is reserved for land area and valid spatial values; clay red is reserved for input mistakes and calculation warnings.
-- Every major calculator panel is presented as a numbered folio note with ruled headers, so all methods read as parts of one worksheet.
-- Advertisement reservations are quiet, white-space-led ruled zones and never resemble real advertisements.
-- The opening screen is a compact document title strip; the active calculation desk appears within the first working view rather than below a marketing-style hero.
-- Rate Ink is concentrated on financial values, rate rules, and monetary actions. Plot Green clearly marks affordable and combined land-area values; explanatory copy remains neutral.
-- Calculation, parcel, disclaimer, and FAQ sections share explicit folio annotations and double-rule dividers as one property-cost document.
+- Chronicle Blue is reserved for main age values and calendar rulework; Milestone Green is reserved for next-birthday and positive date states; clay red is reserved for date errors and unmet age checks.
+- Each calculator appears as a numbered date-register entry with compact headings and recurring calendar ticks.
+- Advertisement reservations are silent ruled white-space zones, never genuine-looking advertisements.
