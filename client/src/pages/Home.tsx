@@ -17,7 +17,7 @@ import {
   Sparkles,
   WalletCards,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { calculateLoanEstimate } from "@/lib/loanMath";
 
@@ -28,11 +28,11 @@ const tools: Tool[] = [
   { name: "Facebook Seller Profit", description: "Estimate order profit, margin, and break-even price.", category: "Commerce", icon: CircleDollarSign },
   { name: "Land Share", description: "Split land area by owner percentage or fraction.", category: "Property", icon: HomeIcon },
   { name: "Land Rate", description: "Compare land price, unit rate, and parcel cost.", category: "Property", icon: Landmark },
-  { name: "Age Calculator", description: "Calculate age, birthdays, and date differences.", category: "Personal", icon: Calculator },
+  { name: "Age", description: "Calculate age, birthdays, and date differences.", category: "Personal", icon: Calculator },
   { name: "Loan EMI", description: "Estimate EMI, interest, repayment, and schedule.", category: "Finance", icon: WalletCards, active: true },
-  { name: "GPA Calculator", description: "Calculate grade points and overall GPA.", category: "Education", icon: Calculator },
-  { name: "Salary Calculator", description: "Estimate salary, allowances, and deductions.", category: "Work", icon: ReceiptText },
-  { name: "Discount Calculator", description: "Check sale price, savings, and percentage off.", category: "Shopping", icon: Percent },
+  { name: "GPA", description: "Calculate grade points and overall GPA.", category: "Education", icon: Calculator },
+  { name: "Salary", description: "Estimate salary, allowances, and deductions.", category: "Work", icon: ReceiptText },
+  { name: "Discount", description: "Check sale price, savings, and percentage off.", category: "Shopping", icon: Percent },
 ];
 
 function positive(value: string) { const parsed = Number(value); return Number.isFinite(parsed) && parsed > 0 ? parsed : 0; }
@@ -67,6 +67,13 @@ export default function Home() {
   const [processingFee, setProcessingFee] = useState("");
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const sectionId = window.location.pathname === "/loan-emi" ? "loan-emi" : window.location.pathname === "/tools" ? "all-tools" : "";
+    if (!sectionId) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   const loan = positive(loanAmount);
   const rate = nonNegative(annualRate);
   const durationValue = positive(duration);
@@ -81,7 +88,7 @@ export default function Home() {
   const copySummary = async () => { const summary = ["BDTools · Loan EMI Calculator", `Estimated monthly EMI: ${formatMoney(estimate?.monthlyPayment ?? 0)}`, `Financed principal: ${formatMoney(estimate?.financedAmount ?? 0)}`, `Estimated interest: ${formatMoney(estimate?.totalInterest ?? 0)}`, `Estimated total repayment: ${formatMoney(estimate?.totalRepayment ?? 0)}`, "Estimate only. Actual lender terms and payments may differ."].join("\n"); try { await navigator.clipboard.writeText(summary); setCopied(true); toast("Loan estimate copied."); window.setTimeout(() => setCopied(false), 1800); } catch { toast("Could not copy automatically. Please use your browser’s copy command."); } };
 
   return <div className="bdtools-app">
-    <header className="site-header no-print"><div className="shell header-inner"><a href="#top" className="brand" aria-label="BDTools home"><span className="brand-mark"><Calculator size={20} aria-hidden="true" /></span><span><strong>BDTools</strong><small>BANGLADESH UTILITY CALCULATORS</small></span></a><nav className="header-nav" aria-label="BDTools navigation"><a href="#all-tools">All tools</a><a href="#loan-emi">Loan EMI</a><a href="#faq">FAQ</a></nav></div></header>
+    <header className="site-header no-print"><div className="shell header-inner"><a href="/" className="brand" aria-label="BDTools home"><span className="brand-mark"><Calculator size={20} aria-hidden="true" /></span><span><strong>BDTools</strong><small>BANGLADESH UTILITY CALCULATORS</small></span></a><nav className="header-nav" aria-label="BDTools navigation"><a href="/tools">All tools</a><a href="/loan-emi">Loan EMI</a><a href="#faq">FAQ</a></nav></div></header>
     <main id="top">
       <section className="page-intro"><div className="shell intro-layout"><div><p className="kicker">Bangladesh utility calculators</p><h1>Bangladesh utility <span>calculator registry.</span></h1><p>Start with the directory, open a working calculator, and inspect every result in the same clear BDTools record format.</p></div><div className="intro-note"><Sparkles size={18} aria-hidden="true" /><p><strong>Registry standard.</strong> Every active tool uses the same form, result, breakdown, and limitation sequence.</p></div></div></section>
       <div className="shell">
