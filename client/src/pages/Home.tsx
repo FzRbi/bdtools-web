@@ -1,145 +1,58 @@
 /**
- * DATE REGISTER — Bangladesh age calculator.
- * Keep the interface as a reliable local-date record: Chronicle Blue for age, Milestone Green for birthdays.
+ * REPAYMENT LEDGER — Bangladesh loan EMI estimation worksheet.
+ * Maintain a calm, transparent payment statement: Repayment Blue for costs; Principal Green for financed balance.
  */
 import { Button } from "@/components/ui/button";
-import {
-  AlertTriangle,
-  CalendarCheck2,
-  CalendarClock,
-  Check,
-  Copy,
-  FileText,
-  GitCompareArrows,
-  Plus,
-  Printer,
-  RotateCcw,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Copy, FileText, Landmark, ListChecks, Printer, ReceiptText, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import {
-  addYearsClamped,
-  ageBetween,
-  birthdayInYear,
-  compareDates,
-  dayDifference,
-  formatDate,
-  localTodayISO,
-  parseISODate,
-  weekdayName,
-} from "@/lib/dateMath";
+import { calculateLoanEstimate } from "@/lib/loanMath";
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(Math.max(0, value));
-}
+type DurationUnit = "months" | "years";
 
-function isValidAgeNumber(value: string) {
-  if (value.trim() === "") return false;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 && Number.isInteger(parsed);
-}
+function positiveNumber(value: string) { const parsed = Number(value); return Number.isFinite(parsed) && parsed > 0 ? parsed : 0; }
+function nonNegativeNumber(value: string) { const parsed = Number(value); return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0; }
+function invalidNumber(value: string) { if (value.trim() === "") return false; const parsed = Number(value); return !Number.isFinite(parsed) || parsed < 0; }
+function formatTaka(value: number) { const safe = Number.isFinite(value) ? value : 0; return new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", currencyDisplay: "narrowSymbol", minimumFractionDigits: 0, maximumFractionDigits: Number.isInteger(safe) ? 0 : 2 }).format(safe); }
+function formatNumber(value: number, digits = 2) { return new Intl.NumberFormat("en-BD", { maximumFractionDigits: digits }).format(Number.isFinite(value) ? value : 0); }
 
-function currentAgeTitle(age: { years: number; months: number; days: number } | null) {
-  return age ? `${age.years} years, ${age.months} months, ${age.days} days` : "—";
-}
-
-function AdReservation({ label, className = "" }: { label: string; className?: string }) {
-  return <aside className={`ad-reservation no-print ${className}`} aria-label={`${label} advertisement reservation`}><span>Reserved placement</span><small>{label} sponsorship zone</small></aside>;
-}
-
-function DateInput({ id, label, value, onChange, helper }: { id: string; label: string; value: string; onChange: (value: string) => void; helper?: string }) {
-  return <label className="field-label-wrap" htmlFor={id}><span>{label}</span><input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} />{helper && <small>{helper}</small>}</label>;
-}
+function AdReservation({ label, className = "" }: { label: string; className?: string }) { return <aside className={`ad-reservation no-print ${className}`} aria-label={`${label} advertisement reservation`}><span>Reserved placement</span><small>{label} sponsorship zone</small></aside>; }
+function CurrencyInput({ id, label, value, onChange, placeholder, invalid, helper }: { id: string; label: string; value: string; onChange: (value: string) => void; placeholder: string; invalid?: boolean; helper?: string }) { return <label className="field-label-wrap" htmlFor={id}><span>{label}</span><div className="currency-input"><input id={id} type="number" min="0" step="any" inputMode="decimal" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-invalid={invalid} /><b>৳</b></div>{helper && <small>{helper}</small>}</label>; }
 
 export default function Home() {
-  const today = useMemo<string>(() => localTodayISO(), []);
-  const [birthDate, setBirthDate] = useState("");
-  const [referenceDate, setReferenceDate] = useState(today);
-  const [specificDate, setSpecificDate] = useState(today);
-  const [differenceFirst, setDifferenceFirst] = useState("");
-  const [differenceSecond, setDifferenceSecond] = useState("");
-  const [eligibilityBirth, setEligibilityBirth] = useState("");
-  const [minimumAge, setMinimumAge] = useState("18");
-  const [applicationDate, setApplicationDate] = useState(today);
+  const [loanAmount, setLoanAmount] = useState("");
+  const [annualRate, setAnnualRate] = useState("");
+  const [duration, setDuration] = useState("");
+  const [durationUnit, setDurationUnit] = useState<DurationUnit>("years");
+  const [processingFee, setProcessingFee] = useState("");
+  const [downPayment, setDownPayment] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const birth = parseISODate(birthDate);
-  const reference = parseISODate(referenceDate);
-  const specific = parseISODate(specificDate);
-  const primaryAge = birth && reference ? ageBetween(birth, reference) : null;
-  const primaryDays = birth && reference && primaryAge ? dayDifference(birth, reference) : 0;
-  const primaryMonths = primaryAge ? primaryAge.years * 12 + primaryAge.months : 0;
-  const primaryWeeks = Math.floor(primaryDays / 7);
-  const primaryHours = primaryDays * 24;
-  const primaryDateError = birth && reference && compareDates(reference, birth) < 0;
+  const values = { loan: positiveNumber(loanAmount), rate: nonNegativeNumber(annualRate), duration: positiveNumber(duration), fee: nonNegativeNumber(processingFee), down: nonNegativeNumber(downPayment) };
+  const durationMonths = Number.isInteger(values.duration) ? (durationUnit === "years" ? values.duration * 12 : values.duration) : 0;
+  const inputInvalid = [loanAmount, annualRate, duration, processingFee, downPayment].some(invalidNumber) || (duration !== "" && !Number.isInteger(values.duration)) || values.down > values.loan;
+  const estimate = useMemo(() => calculateLoanEstimate({ loanAmount: values.loan, annualInterestRate: values.rate, durationMonths, downPayment: values.down, processingFee: values.fee }), [values.loan, values.rate, durationMonths, values.down, values.fee]);
+  const ready = estimate !== null;
 
-  const specificAge = birth && specific ? ageBetween(birth, specific) : null;
-  const specificError = birth && specific && compareDates(specific, birth) < 0;
+  const loadExample = () => { setLoanAmount("500000"); setAnnualRate("12.5"); setDuration("3"); setDurationUnit("years"); setProcessingFee("5000"); setDownPayment("50000"); toast("Example values loaded. They are not a bank quote or offer."); };
+  const resetAll = () => { setLoanAmount(""); setAnnualRate(""); setDuration(""); setDurationUnit("years"); setProcessingFee(""); setDownPayment(""); toast("All loan entries have been reset."); };
+  const copySummary = async () => { const lines = ["Kisti Hisab — Bangladesh Loan EMI Calculator", `Loan amount: ${formatTaka(values.loan)}`, `Down payment: ${formatTaka(values.down)}`, `Estimated monthly EMI: ${formatTaka(estimate?.monthlyPayment ?? 0)}`, `Estimated total interest: ${formatTaka(estimate?.totalInterest ?? 0)}`, `Estimated total repayment: ${formatTaka(estimate?.totalRepayment ?? 0)}`, "Estimate only. Actual payments can differ due to lender terms, fees, insurance, taxes, rate changes, rounding, and repayment structure."].join("\n"); try { await navigator.clipboard.writeText(lines); setCopied(true); toast("EMI summary copied."); window.setTimeout(() => setCopied(false), 1800); } catch { toast("Could not copy automatically. Please use your browser’s copy command."); } };
 
-  const birthday = birth && reference && primaryAge ? (() => {
-    const thisYear = birthdayInYear(birth, reference.year);
-    const next = compareDates(thisYear, reference) >= 0 ? thisYear : birthdayInYear(birth, reference.year + 1);
-    return { next, remaining: dayDifference(reference, next), ageTurning: next.year - birth.year };
-  })() : null;
-
-  const differenceA = parseISODate(differenceFirst);
-  const differenceB = parseISODate(differenceSecond);
-  const difference = differenceA && differenceB ? (() => {
-    const older = compareDates(differenceA, differenceB) <= 0 ? differenceA : differenceB;
-    const newer = older === differenceA ? differenceB : differenceA;
-    return ageBetween(older, newer);
-  })() : null;
-
-  const eligibilityDOB = parseISODate(eligibilityBirth);
-  const eligibilityReference = parseISODate(applicationDate);
-  const parsedMinimumAge = Number(minimumAge);
-  const validMinimumAge = Number.isFinite(parsedMinimumAge) && parsedMinimumAge >= 0 && Number.isInteger(parsedMinimumAge);
-  const eligibilityDate = eligibilityDOB && validMinimumAge ? addYearsClamped(eligibilityDOB, parsedMinimumAge) : null;
-  const eligible = eligibilityDate && eligibilityReference ? compareDates(eligibilityReference, eligibilityDate) >= 0 : null;
-
-  const resetAll = () => {
-    setBirthDate(""); setReferenceDate(today); setSpecificDate(today); setDifferenceFirst(""); setDifferenceSecond(""); setEligibilityBirth(""); setMinimumAge("18"); setApplicationDate(today); toast("All date entries have been reset.");
-  };
-  const useToday = (setter: (value: string) => void) => setter(today);
-  const copySummary = async () => {
-    const lines = [
-      "Boyosh Hisab — Bangladesh Age Calculator",
-      `Date of birth: ${birth ? formatDate(birth) : "Not entered"}`,
-      `Calculation date: ${reference ? formatDate(reference) : "Not entered"}`,
-      `Exact age: ${currentAgeTitle(primaryAge)}`,
-      `Next birthday: ${birthday ? formatDate(birthday.next, true) : "Not available"}`,
-      "Mathematical date calculation only. Not a legal, institutional, government, exam, visa, or job eligibility decision.",
-    ].join("\n");
-    try { await navigator.clipboard.writeText(lines); setCopied(true); toast("Age summary copied."); window.setTimeout(() => setCopied(false), 1800); }
-    catch { toast("Could not copy automatically. Please use your browser’s copy command."); }
-  };
-
-  return <div className="min-h-screen bg-[#f7f7f3] text-[#2a353e]">
-    <header className="site-header no-print"><div className="page-shell header-inner"><a className="brand" href="#age-record" aria-label="Boyosh Hisab home"><img src="/manus-storage/date-register-logo_ff678a48.png" alt="" className="brand-mark" /><span><strong>বয়স হিসাব</strong><small>BD AGE CALCULATOR</small></span></a><nav className="header-nav" aria-label="Calculator sections"><a href="#age-record">Age record</a><a href="#date-tools">Date tools</a></nav></div></header>
-    <main>
-      <section className="intro-section"><div className="page-shell intro-grid"><div><p className="eyebrow"><span />Bangladesh date calculation</p><h1>See the time between<br /><em>the dates that matter.</em></h1><p className="intro-copy">Calculate an exact age, check a birthday milestone, compare two dates of birth, or test a generic minimum-age rule with clear local browser date handling.</p></div><div className="intro-note"><CalendarCheck2 size={19} aria-hidden="true" /><p><strong>Date calculation only.</strong> This page performs calendar arithmetic from the dates you enter. It does not determine official, legal, government, exam, visa, job, or institutional eligibility.</p></div></div><div className="calendar-divider" aria-hidden="true" /></section>
+  return <div className="min-h-screen bg-[#f7f6f1] text-[#293840]">
+    <header className="site-header no-print"><div className="page-shell header-inner"><a className="brand" href="#emi-calculator" aria-label="Kisti Hisab home"><img src="/manus-storage/rate-folio-logo_c5c46f69.png" alt="" className="brand-mark" /><span><strong>কিস্তি হিসাব</strong><small>BD LOAN EMI CALCULATOR</small></span></a><nav className="header-nav" aria-label="Calculator sections"><a href="#emi-calculator">EMI estimate</a><a href="#schedule">Schedule</a></nav></div></header>
+    <main><section className="intro-section"><div className="page-shell intro-grid"><div><p className="eyebrow"><span />Bangladesh loan repayment estimate</p><h1>Estimate the payment<br /><em>before you compare the terms.</em></h1><p className="intro-copy">See an estimated monthly EMI, total interest, repayment total, and a full reducing-balance schedule from the figures you enter—without using a bank-specific rate or offer.</p></div><div className="intro-note"><Landmark size={19} aria-hidden="true" /><p><strong>Estimate only.</strong> This calculator uses standard loan-payment mathematics. It is not a bank offer, approval decision, official term sheet, or lender-specific repayment quote.</p></div></div><div className="ledger-divider" aria-hidden="true" /></section>
       <div className="page-shell">
-        <AdReservation label="Top banner" className="ad-top" />
-        <section id="age-record" className="age-layout" aria-labelledby="age-title">
-          <div className="age-desk"><div className="section-heading"><div><p className="section-kicker">01 · Primary age record</p><h2 id="age-title">Calculate current or exact age</h2></div><Button type="button" variant="ghost" onClick={resetAll} className="reset-button"><RotateCcw size={15} aria-hidden="true" /> Reset all</Button></div>
-            <article className="date-note" data-register="Register A · dates in use"><div className="note-heading"><span className="note-index">A</span><div><h3>Date of birth and calculation date</h3><p>Use today by default, or select a past or future date to calculate the age on that day.</p></div></div><div className="input-grid date-grid"><DateInput id="birth-date" label="Date of birth · জন্ম তারিখ" value={birthDate} onChange={setBirthDate} /><div className="reference-field"><DateInput id="reference-date" label="Calculate age as of" value={referenceDate} onChange={setReferenceDate} /><button type="button" className="today-button no-print" onClick={() => useToday(setReferenceDate)}>Use today</button></div></div>{primaryDateError && <div className="validation-note" role="status"><AlertTriangle size={16} aria-hidden="true" />The calculation date must be on or after the date of birth.</div>}</article>
-            <div className="age-columns" aria-live="polite"><div><span>Years</span><strong>{primaryAge ? formatNumber(primaryAge.years) : "—"}</strong></div><div><span>Months</span><strong>{primaryAge ? formatNumber(primaryAge.months) : "—"}</strong></div><div><span>Days</span><strong>{primaryAge ? formatNumber(primaryAge.days) : "—"}</strong></div></div>
-            <div className="exact-grid"><article className="exact-note"><p className="section-kicker">Exact age</p><h3>{currentAgeTitle(primaryAge)}</h3><p>{primaryAge ? `From ${formatDate(birth!)} to ${formatDate(reference!)}.` : "Enter a date of birth to create an exact age record."}</p></article><article className="totals-note"><p className="section-kicker">Elapsed calendar totals</p><div className="total-list"><span><b>{primaryAge ? formatNumber(primaryMonths) : "—"}</b> total months</span><span><b>{primaryAge ? formatNumber(primaryWeeks) : "—"}</b> full weeks</span><span><b>{primaryAge ? formatNumber(primaryDays) : "—"}</b> total days</span><span><b>{primaryAge ? formatNumber(primaryHours) : "—"}</b> calendar hours</span></div><small>Calendar hours use 24 hours for each complete calendar day.</small></article></div>
-          </div>
-          <aside className="age-statement" aria-live="polite"><div className="statement-heading"><div><p className="section-kicker">Live age statement</p><h2>Age record</h2></div><FileText size={21} aria-hidden="true" /></div><div className="statement-primary"><span>Exact current age</span><strong>{currentAgeTitle(primaryAge)}</strong><small>{primaryAge ? "Based on the date of birth and reference date in Register A." : "Add a date of birth to calculate a precise age."}</small></div><div className="statement-facts"><div><span>Born on</span><strong>{birth ? weekdayName(birth) : "—"}</strong></div><div><span>Reference date</span><strong>{reference ? formatDate(reference) : "—"}</strong></div></div><div className="birthday-block"><span>Next birthday</span><strong>{birthday ? formatDate(birthday.next, true) : "—"}</strong><p>{birthday ? `${birthday.remaining === 0 ? "Today" : `${formatNumber(birthday.remaining)} days remaining`} · turns ${formatNumber(birthday.ageTurning)}` : "Available after a valid date of birth."}</p>{birth?.month === 2 && birth.day === 29 && <small>For this calendar calculation, a 29 February birthday falls on 28 February in a non-leap year.</small>}</div><AdReservation label="Calculator-side" className="ad-side" /><div className="statement-actions no-print"><Button type="button" onClick={copySummary} className="action-primary">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "Copied" : "Copy age summary"}</Button><Button type="button" variant="outline" onClick={() => window.print()} className="action-secondary"><Printer size={16} aria-hidden="true" /> Print</Button></div></aside>
-        </section>
-        <AdReservation label="In-content" className="ad-content" />
-        <section id="date-tools" className="tools-section" aria-labelledby="tools-title"><div className="section-heading"><div><p className="section-kicker">02 · Related date records</p><h2 id="tools-title">Check dates in other ways</h2></div><p className="section-intro">Each calculation is independent. It uses only dates entered in that section and reports calendar arithmetic without connecting to an outside rule or institution.</p></div><div className="tool-grid">
-          <article className="tool-panel" data-register="Register B · selected date"><div className="tool-heading"><span className="note-index">B</span><div><h3>Age on a specific date</h3><p>Choose a date in the past or future.</p></div></div><div className="reference-field"><DateInput id="specific-date" label="Selected calculation date" value={specificDate} onChange={setSpecificDate} /><button type="button" className="today-button no-print" onClick={() => useToday(setSpecificDate)}>Use today</button></div><div className="tool-result"><span>Age on selected date</span><strong>{currentAgeTitle(specificAge)}</strong><small>{specificError ? "The selected date is before the date of birth." : specificAge && specific ? `As of ${formatDate(specific)}.` : "Enter a primary date of birth above, then select a date."}</small></div></article>
-          <article className="tool-panel difference-panel" data-register="Register C · date difference"><div className="tool-heading"><span className="note-index">C</span><div><h3>Difference between two dates of birth</h3><p>The calculation always compares the older date with the newer date.</p></div></div><div className="input-grid date-grid"><DateInput id="difference-first" label="First date of birth" value={differenceFirst} onChange={setDifferenceFirst} /><DateInput id="difference-second" label="Second date of birth" value={differenceSecond} onChange={setDifferenceSecond} /></div><div className="tool-result"><span>Exact date difference</span><strong>{currentAgeTitle(difference)}</strong><small>{differenceA && differenceB ? "The difference is expressed as completed years, months, and days." : "Enter two dates of birth to compare them."}</small></div></article>
-          <article className="tool-panel eligibility-panel" data-register="Register D · minimum age"><div className="tool-heading"><span className="note-index">D</span><div><h3>Generic minimum-age check</h3><p>Use the actual age rule supplied by the relevant form or institution.</p></div></div><div className="input-grid eligibility-grid"><DateInput id="eligibility-birth" label="Date of birth" value={eligibilityBirth} onChange={setEligibilityBirth} /><label className="field-label-wrap" htmlFor="minimum-age"><span>Required minimum age</span><input id="minimum-age" type="number" min="0" step="1" inputMode="numeric" value={minimumAge} onChange={(event) => setMinimumAge(event.target.value)} aria-invalid={minimumAge !== "" && !isValidAgeNumber(minimumAge)} /></label><div className="reference-field"><DateInput id="application-date" label="Reference / application date" value={applicationDate} onChange={setApplicationDate} /><button type="button" className="today-button no-print" onClick={() => useToday(setApplicationDate)}>Use today</button></div></div><div className={`tool-result eligibility-result ${eligible === false ? "not-met" : ""}`}><span>Minimum-age result</span><strong>{eligible === null ? "—" : eligible ? "Minimum age met" : "Minimum age not met"}</strong><small>{eligibilityDate && eligibilityReference ? `${eligible ? "The minimum-age date was" : "The minimum-age date will be"} ${formatDate(eligibilityDate)}. This is a date calculation only, not an institutional eligibility decision.` : "Enter a date of birth, a whole-number minimum age, and a reference date."}</small></div></article>
-        </div></section>
+        <section id="emi-calculator" className="emi-layout" aria-labelledby="emi-title"><div className="emi-desk"><div className="section-heading"><div><p className="section-kicker">01 · Loan entry record</p><h2 id="emi-title">Calculate monthly EMI</h2></div><div className="desk-actions no-print"><button type="button" className="example-button" onClick={loadExample}>Load example values</button><Button type="button" variant="ghost" onClick={resetAll} className="reset-button"><RotateCcw size={15} aria-hidden="true" /> Reset</Button></div></div>
+          <article className="loan-note" data-ledger="Ledger A · loan terms"><div className="note-heading"><span className="note-index">A</span><div><h3>Loan amount and repayment terms</h3><p>Use figures supplied by you or your lender. Example values are illustrative only.</p></div></div><div className="input-grid main-grid"><CurrencyInput id="loan-amount" label="Loan amount" value={loanAmount} onChange={setLoanAmount} placeholder="e.g. 500000" invalid={invalidNumber(loanAmount)} /><label className="field-label-wrap" htmlFor="annual-rate"><span>Annual interest rate</span><div className="percent-input"><input id="annual-rate" type="number" min="0" step="any" inputMode="decimal" value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="e.g. 12.5" aria-invalid={invalidNumber(annualRate)} /><b>%</b></div></label><label className="field-label-wrap" htmlFor="duration"><span>Loan duration</span><input id="duration" type="number" min="1" step="1" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder="e.g. 3" aria-invalid={duration !== "" && (!Number.isInteger(values.duration) || values.duration <= 0)} /></label><label className="field-label-wrap" htmlFor="duration-unit"><span>Duration unit</span><select id="duration-unit" value={durationUnit} onChange={(event) => setDurationUnit(event.target.value as DurationUnit)}><option value="years">Years</option><option value="months">Months</option></select></label></div><div className="input-grid optional-grid"><CurrencyInput id="down-payment" label="Optional down payment" value={downPayment} onChange={setDownPayment} placeholder="e.g. 50000" invalid={invalidNumber(downPayment) || values.down > values.loan} helper="Deducted from the loan amount." /><CurrencyInput id="processing-fee" label="Optional processing fee" value={processingFee} onChange={setProcessingFee} placeholder="e.g. 5000" invalid={invalidNumber(processingFee)} helper="Added to total cost, not the financed balance." /></div>{inputInvalid && <div className="validation-note" role="status"><AlertTriangle size={16} aria-hidden="true" />Enter a positive whole-number duration, non-negative values, and a down payment no greater than the loan amount.</div>}</article>
+          <div className="emi-columns" aria-live="polite"><div><span>Principal financed</span><strong>{formatTaka(estimate?.financedAmount ?? 0)}</strong><small>Loan minus down payment</small></div><div><span>Total interest</span><strong>{formatTaka(estimate?.totalInterest ?? 0)}</strong><small>Over the full estimate</small></div><div><span>Total repayment</span><strong>{formatTaka(estimate?.totalRepayment ?? 0)}</strong><small>{estimate ? `${formatNumber(estimate.totalPayments, 0)} monthly payments` : "Enter loan terms"}</small></div></div>
+          <div className="breakdown-grid"><article className="formula-note"><p className="section-kicker">Calculation method</p><h3>{values.rate === 0 && ready ? "0% interest payment" : "Reducing-balance EMI"}</h3><p>{ready ? values.rate === 0 ? `${formatTaka(estimate!.financedAmount)} ÷ ${estimate!.totalPayments} payments.` : "EMI = P × r × (1+r)ⁿ ÷ ((1+r)ⁿ − 1), where P is financed amount, r is monthly rate, and n is payment count." : "Enter a loan amount, annual rate, and duration to calculate an estimate."}</p></article><article className="breakdown-totals"><p className="section-kicker">Repayment breakdown</p><div className="statement-list"><span><b>Principal</b><strong>{formatTaka(estimate?.financedAmount ?? 0)}</strong></span><span><b>Interest</b><strong>{formatTaka(estimate?.totalInterest ?? 0)}</strong></span><span><b>Total repayment</b><strong>{formatTaka(estimate?.totalRepayment ?? 0)}</strong></span><span><b>Processing fee</b><strong>{formatTaka(values.fee)}</strong></span><span className="total-line"><b>Total cost incl. fee</b><strong>{formatTaka(estimate?.totalCostWithFee ?? 0)}</strong></span></div></article></div>
+        </div>
+        <aside className="payment-statement" aria-live="polite"><div className="statement-heading"><div><p className="section-kicker">Live payment statement</p><h2>EMI record</h2></div><ReceiptText size={21} aria-hidden="true" /></div><div className="statement-primary"><span>Estimated monthly EMI</span><strong>{formatTaka(estimate?.monthlyPayment ?? 0)}</strong><small>{ready ? `For ${formatNumber(estimate!.totalPayments, 0)} payments at ${formatNumber(values.rate)}% per year.` : "The monthly estimate appears after valid loan terms are entered."}</small></div><div className="statement-facts"><div><span>Principal</span><strong>{formatTaka(estimate?.financedAmount ?? 0)}</strong></div><div><span>Interest</span><strong>{formatTaka(estimate?.totalInterest ?? 0)}</strong></div><div><span>Total repayment</span><strong>{formatTaka(estimate?.totalRepayment ?? 0)}</strong></div></div><div className="cost-block"><span>Total cost including fee</span><strong>{formatTaka(estimate?.totalCostWithFee ?? 0)}</strong><p>{ready ? `Monthly rate: ${formatNumber(estimate.monthlyRate * 100, 4)}%. Processing fee is included separately in this total.` : "Available after a valid loan estimate."}</p></div><AdReservation label="Calculator-side" className="ad-side" /><div className="statement-actions no-print"><Button type="button" onClick={copySummary} className="action-primary">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "Copied" : "Copy EMI summary"}</Button><Button type="button" variant="outline" onClick={() => window.print()} className="action-secondary"><Printer size={16} aria-hidden="true" /> Print</Button></div></aside></section>
+        <AdReservation label="Top banner" className="ad-top after-estimate" />
+        <AdReservation label="Between estimate and schedule" className="ad-content" />
+        <section id="schedule" className="schedule-section" data-ledger="Ledger B · amortization schedule" aria-labelledby="schedule-title"><div className="section-heading"><div><p className="section-kicker">02 · Amortization schedule</p><h2 id="schedule-title">See each payment in the ledger</h2></div><p className="section-intro">The schedule separates opening balance, interest, principal, payment, and remaining balance for every monthly instalment. Small rounding differences may appear in a lender’s actual statement.</p></div><details className="schedule-details"><summary><span><ListChecks size={18} aria-hidden="true" /> View full payment schedule</span><small>{estimate ? `${formatNumber(estimate.totalPayments, 0)} monthly rows` : "Available after a valid estimate"}</small><ChevronDown size={17} aria-hidden="true" /></summary>{estimate ? <div className="schedule-scroll"><table><caption className="sr-only">Loan repayment amortization schedule</caption><thead><tr><th>Payment</th><th>Opening balance</th><th>Monthly payment</th><th>Principal</th><th>Interest</th><th>Remaining balance</th></tr></thead><tbody>{estimate.schedule.map((row) => <tr key={row.paymentNumber}><td>{row.paymentNumber}</td><td>{formatTaka(row.openingBalance)}</td><td>{formatTaka(row.monthlyPayment)}</td><td className="principal-cell">{formatTaka(row.principalPortion)}</td><td>{formatTaka(row.interestPortion)}</td><td>{formatTaka(row.remainingBalance)}</td></tr>)}</tbody></table></div> : <p className="schedule-empty">Enter valid loan terms above to generate the monthly amortization schedule.</p>}</details></section>
         <AdReservation label="Mid-page" className="ad-mid" />
-        <section className="reference-section" data-register="Register E · notes" aria-label="Age calculator limitations and frequently asked questions"><article className="disclaimer-card"><p className="section-kicker">Important limitation</p><h2>Age arithmetic is not an official eligibility decision.</h2><p>বয়স হিসাব calculates elapsed calendar time from the dates you enter. It does not verify identity documents, determine a government or institutional rule, provide legal advice, or confirm eligibility for a job, exam, visa, benefit, school, or other application. Always check the exact rule and official authority that applies to your case.</p></article><section className="faq-card" aria-labelledby="faq-title"><p className="section-kicker">FAQ</p><h2 id="faq-title">Date calculation notes</h2><details open><summary>Why are dates handled without time of day?</summary><p>This calculator uses date-only entries and UTC-backed calendar math, which avoids the one-day shifts that can occur when a browser timezone changes a date-time value.</p></details><details><summary>How are leap years and February 29 birthdays handled?</summary><p>Month lengths and leap years are calculated from the calendar. For the next birthday, a February 29 birth date falls on February 28 in a non-leap year.</p></details><details><summary>Can I use a future calculation date?</summary><p>Yes. A future reference date can show the mathematically calculated age on that day, provided it is not earlier than the date of birth.</p></details></section></section>
-        <AdReservation label="Bottom banner" className="ad-bottom" />
-      </div>
-    </main>
-    <footer className="site-footer no-print"><div className="page-shell footer-inner"><p><strong>বয়স হিসাব</strong> · Bangladesh age and birthday date calculator.</p><p>Mathematical date calculation only. Not an official eligibility decision.</p></div></footer>
+        <section className="reference-section" data-ledger="Ledger C · estimate notes" aria-label="Loan EMI calculator limitations and questions"><article className="disclaimer-card"><p className="section-kicker">Important limitation</p><h2>This is a repayment estimate, not a loan offer.</h2><p>কিস্তি হিসাব applies standard loan-payment mathematics to the figures you enter. Actual loan payments can differ because of lender fees, insurance, taxes, changing or variable rates, repayment structures, rounding, early repayments, and lender-specific terms. The calculator does not provide a bank rate, lending decision, approval, or official payment schedule.</p></article><section className="faq-card" aria-labelledby="faq-title"><p className="section-kicker">FAQ</p><h2 id="faq-title">Understanding the estimate</h2><details open><summary>How is the EMI calculated?</summary><p>For a standard reducing-balance loan, the monthly rate and payment count are used in the EMI formula. At 0% interest, the financed amount is divided evenly by the number of payments.</p></details><details><summary>Does the processing fee change the EMI?</summary><p>In this worksheet, the fee is shown separately in total cost and is not added to the financed balance. A lender may treat fees differently.</p></details><details><summary>Why can a bank’s payment be different?</summary><p>Institutions may apply different dates, compounding methods, rate changes, insurance, taxes, fees, rounding, or repayment structures.</p></details></section></section><AdReservation label="Bottom banner" className="ad-bottom" />
+      </div></main><footer className="site-footer no-print"><div className="page-shell footer-inner"><p><strong>কিস্তি হিসাব</strong> · Bangladesh loan EMI estimation worksheet.</p><p>Estimate only. Not a bank offer, approval, or official term sheet.</p></div></footer>
   </div>;
 }

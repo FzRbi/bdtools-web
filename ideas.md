@@ -1,75 +1,78 @@
-# Design Direction: Date Register
+# Design Direction: Repayment Ledger
 
 ## Three stylistic approaches
 
-### 1. Date Register
-**Very Brief Intro:** A precise calendar-and-record utility inspired by civil date forms, diary registers, and printed milestones. It makes date arithmetic feel dependable without looking like a government portal.
+### 1. Repayment Ledger
+**Very Brief Intro:** A practical payment worksheet inspired by loan ledgers, numbered instalment books, and careful account statements. It focuses attention on monthly payment and total cost, without mimicking a bank portal.
 
-**Probability:** 0.06
+**Probability:** 0.08
 
-### 2. Birthday Ledger
-**Very Brief Intro:** A gently celebratory but still practical worksheet that highlights milestones, next birthdays, and elapsed time. It would use warmer paper tones while avoiding novelty or childlike styling.
+### 2. Instalment Register
+**Very Brief Intro:** A clear repayment calendar arranged as a monthly register, designed to make long schedules less intimidating. It would make payment timing the dominant visual element.
 
-**Probability:** 0.03
+**Probability:** 0.04
 
-### 3. Chronology Index
-**Very Brief Intro:** A restrained index-card system built around dates, intervals, and chronological comparison. It would emphasise logical order and clear mathematical relationship between dates.
+### 3. Cost Folio
+**Very Brief Intro:** A neutral financial worksheet that emphasises the difference between principal, interest, and fees. It would favour analytic clarity over any relationship to banking brand language.
 
 **Probability:** 0.09
 
-## Chosen approach: Date Register
+## Chosen approach: Repayment Ledger
 
 ### Design Movement
-Contemporary **documentary calendar design**, taking cues from chronicle registers, official date forms, and methodical editorial chronology.
+Contemporary **financial worksheet design**, informed by instalment books, payment vouchers, and transparent account statements rather than digital-bank dashboards.
 
 ### Core Principles
-1. The main age calculation is treated as a clear date record: birth date, reference date, and the elapsed years/months/days are visible together.
-2. Important calendar facts are organised as labelled milestones, not as a dashboard of disconnected metrics.
-3. Use date lines, small monthly tick marks, and paper-like spacing to create order without decoration.
-4. Explain that all results are mathematical date calculations, not a determination of legal, institutional, or government eligibility.
+1. The monthly EMI, total interest, and total repayment must be immediately distinguishable from all other values.
+2. Principal, fees, and interest are always shown as separate statement lines so the estimate can be inspected easily.
+3. The amortization schedule reads as an orderly ledger table, with the detailed data available but visually subordinate to the repayment summary.
+4. Results are explicitly presented as estimates; no visual or verbal cue should imply a bank offer, approval, or official term sheet.
 
 ### Color Philosophy
-The palette is **calendar white** with **Chronicle Blue #365C79** for reliable primary date values, **Milestone Green #4E7B64** for next-birthday and positive date states, and **clay red #AF604B** for invalid dates or unmet requirements. Chronicle Blue is the signature brand colour.
+The surface is **ledger ivory**. **Repayment Blue #315E7C** marks money and monthly payment, **Principal Green #47745F** marks the financed amount and balance reduction, and **clay red #AF604B** marks invalid inputs or warning states. Repayment Blue is the signature brand colour.
 
 ### Layout Paradigm
-The page behaves as a **date register**. A compact title strip leads directly into the primary birth-date record and a live age statement. Date-specific age, age difference, and requirement checks are linked records beneath it—each one numbered, independently understandable, and visually tied by the same calendar rule.
+The page is a **repayment ledger**: a compact document header flows straight into a loan-entry desk and a payment statement. A white-space advertising break separates the high-level estimate from a expandable detailed amortization ledger, followed by explanatory notes.
 
 ### Signature Elements
-1. A square **calendar-marker** logo: a simplified calendar page with a single highlighted day square, no text.
-2. A thin horizontal date rule with recurring monthly ticks between major document sections.
-3. Calendar-column result blocks that distinguish years, months, and days without a chart.
+1. A square **payment-marker** logo built from a simple paper voucher with two horizontal statement lines and a small checked amount box—without text.
+2. Navy double rules and monthly tick marks that organise worksheet sections.
+3. A three-column monetary statement that consistently separates principal, interest, and total repayment.
 
 ### Interaction Philosophy
-Dates are deliberate entries. Results update immediately after valid dates are supplied; a “use today” control makes reference-date intent visible. Warnings never shift the page or imply an official eligibility decision. Copy and print actions preserve a transparent record.
+Inputs update the estimate immediately. A clearly labelled example control can load non-bank-specific sample values. The amortization table expands intentionally and supports printing without making the initial view dense. Input errors tell the user what needs to be corrected.
 
 ### Animation
-Use only brief 150ms focus, value-state, and button-press transitions. Do not animate elapsed time, calendar values, or countdowns. Respect reduced-motion preferences.
+Use short 150ms transitions for focus, button feedback, and schedule expansion only. Never animate money amounts or simulate market activity. Respect reduced-motion preferences.
 
 ### Typography System
-**Manrope** supplies English labels, headings, and calendar figures; **Noto Sans Bengali** is used for supportive local terms such as বয়স and জন্মদিন. Big figures use tabular numerals; annotated labels are tracked and compact; headings are measured rather than promotional.
+**Manrope** carries figures, English labels, and headings; **Noto Sans Bengali** supports Taka notation and local terms such as কিস্তি. Monetary values use tabular numerals; small notes use tracked uppercase labels; headings are compact and intentional.
 
 ### Brand Essence
-**A browser-only date register for people in Bangladesh who need accurate, explainable age and birthday arithmetic.**
+**A browser-only repayment worksheet for Bangladeshi users who want to understand the mathematics behind a loan estimate before they compare terms.**
 
-Personality: **reliable, calm, precise**.
+Personality: **transparent, measured, practical**.
 
 ### Brand Voice
-Use plain, factual language: it describes what the dates produce and avoids claiming legal or official standing. The utility feels practical for forms and life milestones without supplying institutional advice.
+Copy distinguishes inputs from results, calls every figure an estimate, and explains what lender-specific terms can change. Never speaks as a lender or implies that a user qualifies.
 
 Example lines:
 
-> See the exact time between two dates.
+> Estimate the payment before you compare the terms.
 
-> Date calculation only—not an eligibility decision.
+> Repayment estimate only—not a bank offer or approval.
 
 ### Wordmark & Logo
-The calendar-marker is a compact outlined calendar page with one filled day cell, paired with “বয়স হিসাব” and a modest “BD AGE CALCULATOR” descriptor.
+The payment-marker is a minimal voucher form with two ledger lines and one checked amount square, paired with “কিস্তি হিসাব” and the compact descriptor “BD LOAN EMI CALCULATOR.”
 
 ### Signature Brand Color
-**Chronicle Blue — #365C79**
+**Repayment Blue — #315E7C**
 
 ## Style Decisions
 
-- Chronicle Blue is reserved for main age values and calendar rulework; Milestone Green is reserved for next-birthday and positive date states; clay red is reserved for date errors and unmet age checks.
-- Each calculator appears as a numbered date-register entry with compact headings and recurring calendar ticks.
-- Advertisement reservations are silent ruled white-space zones, never genuine-looking advertisements.
+- Repayment Blue is reserved for monthly payment, interest, total repayment, and financial rules. Principal Green is reserved for financed amount and balance reduction. Clay red is reserved for invalid input and warning states.
+- Loan inputs, results, and the schedule are numbered ledger records with double-rule dividers and compact annotations.
+- Advertisement reservations are silent ruled white-space zones and never resemble functioning advertisements.
+- The document header is compact; loan entry and the live payment statement are the first dominant working experience.
+- The recurring repayment statement triad is **principal, interest, total repayment**. Monthly EMI remains the primary result in its own statement position.
+- The first major advertising reservation follows the high-level estimate, immediately before the amortization ledger.
