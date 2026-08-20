@@ -1,8 +1,8 @@
-# Land Share Calculator implementation checklist
+# Bangladesh Land Rate Calculator checklist
 
-- [x] Replace the seller-profit experience with a Bangladesh land-share calculator.
-- [x] Implement multi-owner percentage allocation with remaining-share and over-allocation warnings.
-- [x] Implement direct percentage and fraction-based land-share calculators.
-- [x] Implement centralized Bangladesh land-unit conversion for decimal, শতক, শতাংশ, square feet, katha, and bigha.
-- [x] Add calculation breakdowns, estimation disclaimer, SEO metadata, and neutral advertisement reservation zones.
-- [x] Validate mobile interactions and save a final production checkpoint.
+- [x] Replace the share-calculator interface with a land-rate calculation workspace.
+- [x] Implement total-price, price-per-unit, and affordable-area calculators with Bangladesh Taka formatting.
+- [x] Implement multiple-parcel comparison with combined area, cost, and effective price per unit.
+- [x] Retain centralized Bangladesh land-unit conversion constants and robust validation.
+- [x] Add mathematical-only and financial/legal disclaimers, SEO metadata, and neutral ad reservation zones.
+- [x] Verify desktop/mobile layouts, calculation outputs, and the production build before checkpointing.
